@@ -25,6 +25,7 @@ spec:
         {{- end }}
     spec:
       serviceAccountName: {{ include "spicedb-operator.fullname" . }}
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
