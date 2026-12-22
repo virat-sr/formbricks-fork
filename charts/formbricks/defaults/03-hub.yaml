@@ -119,6 +119,7 @@ hub:
 
     resources:
       limits:
+        cpu: "200m"
         memory: 512Mi
       requests:
         memory: 256Mi
@@ -440,6 +441,7 @@ hub:
 
   resources:
     limits:
+      cpu: "200m"
       memory: 512Mi
     requests:
       memory: 256Mi
