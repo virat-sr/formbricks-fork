@@ -3391,7 +3391,7 @@ write_install_secrets docker-compose.yml .env "$existing_postgres_password"`,
       script.indexOf("uninstall_formbricks() {")
     );
     const readSecrets = install.indexOf('read_existing_install_secrets "docker-compose.yml" ".env"');
-    const download = install.indexOf("curl -fsSL -o docker-compose.yml");
+    const download = install.indexOf("curl --proto =https -fsSL -o docker-compose.yml");
     const writeSecrets = install.indexOf('write_install_secrets "docker-compose.yml" ".env"');
 
     expect(readSecrets).toBeGreaterThan(-1);

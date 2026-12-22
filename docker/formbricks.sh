@@ -313,7 +313,7 @@ setup_docker_apt_repository() (
   trap 'exit 130' INT
   trap 'exit 143' TERM
 
-  if ! curl -fsSL -o "$temp_dir/docker-key.asc" "https://download.docker.com/linux/$distro/gpg"; then
+  if ! curl --proto =https -fsSL -o "$temp_dir/docker-key.asc" "https://download.docker.com/linux/$distro/gpg"; then
     echo "❌ Could not download Docker's $distro repository key." >&2
     exit 1
   fi
@@ -1337,18 +1337,18 @@ EOT
   fi
 
   echo "📥 Downloading docker-compose.yml from Formbricks GitHub repository..."
-  curl -fsSL -o docker-compose.yml https://raw.githubusercontent.com/formbricks/formbricks/stable/docker/docker-compose.yml
+  curl --proto =https -fsSL -o docker-compose.yml https://raw.githubusercontent.com/formbricks/formbricks/stable/docker/docker-compose.yml
   echo "📥 Downloading AuthZed database bootstrap helper..."
   authzed_bootstrap_commit="10d5ad908491a8a818aef3c6ada91fa4fdc30b03"
   authzed_bootstrap_sha256="70975701cdf0dcffef5d3573a7514360e87428bb07cc4bfb4dbf47ae0c2e93a5"
-  curl -fsSL -o authzed-postgres-bootstrap.sh \
+  curl --proto =https -fsSL -o authzed-postgres-bootstrap.sh \
     "https://raw.githubusercontent.com/formbricks/formbricks/${authzed_bootstrap_commit}/docker/authzed-postgres-bootstrap.sh"
   printf '%s  %s\n' "$authzed_bootstrap_sha256" authzed-postgres-bootstrap.sh | sha256sum --check --status -
   chmod 700 authzed-postgres-bootstrap.sh
   mkdir -p cube/schema
   echo "📥 Downloading Cube.js configuration for XM Suite v5 analytics..."
   for cube_file in "${bundled_cube_files[@]}"; do
-    curl -fsSL -o "$cube_file" "$stable_docker_files_url/$cube_file"
+    curl --proto =https -fsSL -o "$cube_file" "$stable_docker_files_url/$cube_file"
   done
 
   echo "🚙 Updating docker-compose.yml with your custom inputs..."
@@ -2917,7 +2917,7 @@ refresh_bundled_cube_files() {
   rm -rf "$staging_dir"
   for cube_file in "${bundled_cube_files[@]}"; do
     if ! { mkdir -p "$(dirname "$staging_dir/${cube_file#cube/}")" &&
-      curl -fsSL -o "$staging_dir/${cube_file#cube/}" "$files_url/$cube_file"; }; then
+      curl --proto =https -fsSL -o "$staging_dir/${cube_file#cube/}" "$files_url/$cube_file"; }; then
       keep_current_cube_model "Could not download $cube_file from $release_ref"
       return 1
     fi
