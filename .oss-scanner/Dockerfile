@@ -23,6 +23,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Keep in step with `packageManager` in the root package.json.
 RUN npm install --global --ignore-scripts pnpm@11.7.0
 
+# Create a non-root user for security (SonarQube issue docker:S6471)
+RUN groupadd --system --gid 101 ossscanner \
+    && useradd --uid 1001 --gid ossscanner --home-dir /home/ossscanner --no-create-home \
+      --shell /usr/sbin/nologin ossscanner
+
 # Scanner contract: the checkout lives at /src.
 # Use explicit COPY paths instead of recursive '.' to avoid accidentally copying sensitive files.
 # The Dockerfile.dockerignore filters out .git, .env, .claude, etc.
