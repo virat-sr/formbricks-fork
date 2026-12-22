@@ -47,11 +47,11 @@ project() {
   started_at=${SECONDS}
   status=0
   run_authzed_cli /tmp/authzed-backfill.json pnpm authzed:backfill --apply || status=$?
-  if [ "${status}" -eq 0 ]; then
+  if [[ "${status}" -eq 0 ]]; then
     run_authzed_cli /tmp/authzed-survey-backfill.json \
       pnpm authzed:backfill --scope=survey --apply --mark-ready || status=$?
   fi
-  if [ "${status}" -eq 0 ]; then
+  if [[ "${status}" -eq 0 ]]; then
     run_authzed_cli /tmp/authzed-outbox-drain.json pnpm authzed:outbox drain || status=$?
   fi
 
@@ -70,7 +70,7 @@ project() {
   database_url="$(sed -n 's/^DATABASE_URL=//p' .env | tail -n 1 | tr -d "'\"")"
   ready="$(psql "${database_url%%\?*}" -tAc \
     "SELECT \"readyAt\" IS NOT NULL FROM \"AuthzedProjectionScopeState\" WHERE scope = 'survey'")"
-  if [ "${ready}" != "t" ]; then
+  if [[ "${ready}" != "t" ]]; then
     echo "::error::The survey readiness marker is not set after --mark-ready (got '${ready}')."
     exit 1
   fi
@@ -125,14 +125,14 @@ verify() {
     fi
   fi
 
-  if [ -z "${heartbeat_path}" ] || [ ! -f "${heartbeat_path}" ]; then
+  if [[ -z "${heartbeat_path}" ]] || [[ ! -f "${heartbeat_path}" ]]; then
     echo "AuthZed CI outbox worker heartbeat is missing"
     status=1
   else
     heartbeat_age="$(( $(date +%s) - $(stat -c %Y "${heartbeat_path}") ))"
     # The worker emits a heartbeat every 100 ms. Allow 100 missed heartbeats so a loaded
     # runner is not mistaken for a dead worker while still catching a stalled loop.
-    if [ "${heartbeat_age}" -gt 10 ]; then
+    if [[ "${heartbeat_age}" -gt 10 ]]; then
       echo "AuthZed CI outbox worker heartbeat is stale"
       status=1
     fi
