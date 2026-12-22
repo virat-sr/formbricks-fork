@@ -17,6 +17,7 @@ test("app answers /health", async ({ api }) => {
 
 test("database and cache are healthy", async ({ api }) => {
   const response = await api.get("/api/v2/health", { authenticated: false });
+  expect([200, 503], "/api/v2/health").toContain(response.status);
   if (response.status !== 200 && response.status !== 503) {
     throw new CheckFailure(
       "App",
