@@ -24,7 +24,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN npm install --global --ignore-scripts pnpm@11.7.0
 
 # Scanner contract: the checkout lives at /src.
-COPY . /src
+# Use explicit COPY paths instead of recursive '.' to avoid accidentally copying sensitive files.
+# The Dockerfile.dockerignore filters out .git, .env, .claude, etc.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml patches /src/
+COPY turbo.json prisma.config.mjs .nvmrc /src/
+COPY authzed /src/authzed
+COPY apps /src/apps
+COPY packages /src/packages
+COPY scripts /src/scripts
+COPY docs charts docker SECURITY.md README.md LICENSE vitest.root.config.mts playwright.config.ts playwright.local.config.ts oxlint.config.ts /src/
+COPY .agents .claude .codex .cursor .vscode .idea .prettierignore openapi.yml osv-scanner.toml security-insights.yml skills-lock.json /src/
 WORKDIR /src
 
 # Placeholders only, for the build tasks and unit tests that read them; nothing in the image
