@@ -714,7 +714,7 @@ export function displayResults(results: ScanResults, packageName: string, defaul
   if (results.keysWithSpaces.size > 0) {
     console.log(`\n❌ KEYS WITH SPACES (${results.keysWithSpaces.size.toString()}):\n`);
     console.log("   Translation keys should not contain spaces. These keys have spaces:\n");
-    const sortedKeysWithSpaces = Array.from(results.keysWithSpaces).sort();
+    const sortedKeysWithSpaces = Array.from(results.keysWithSpaces).sort((a, b) => a.localeCompare(b));
     sortedKeysWithSpaces.forEach((key) => {
       // Show the key with visible spaces marked
       const visualKey = key.replaceAll(" ", "␣").replaceAll("\t", "⇥").replaceAll("\n", "↵");
