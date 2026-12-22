@@ -30,6 +30,13 @@ const readFlag = (name, fallback) => {
   return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 };
 
+/** Sanitize user input before logging to prevent log injection attacks. */
+const sanitizeLogInput = (value) => {
+  if (typeof value !== "string") return value;
+  // Replace newlines and carriage returns with a space to prevent log injection
+  return value.replace(/[\r\n]+/g, " ");
+};
+
 const fmt = (seconds) => {
   if (seconds === null || Number.isNaN(seconds)) return "—";
   const m = Math.floor(seconds / 60);
