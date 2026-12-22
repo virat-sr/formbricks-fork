@@ -15,7 +15,11 @@ test("SDK environment endpoint answers", async ({ api }) => {
   expect(response.status).toBe(200);
 
   const data = (response.json as { data?: unknown } | undefined)?.data;
-  if (response.status !== 200 || typeof data !== "object" || data === null) {
+  expect(data, "SDK environment response data").toBeDefined();
+  expect(data, "SDK environment response data").not.toBeNull();
+  expect(data, "SDK environment response data").toBeInstanceOf(Object);
+
+  if (typeof data !== "object") {
     throw new CheckFailure(
       "SDK API",
       `GET /api/v1/client/<workspaceId>/environment returned HTTP ${response.status}`,
