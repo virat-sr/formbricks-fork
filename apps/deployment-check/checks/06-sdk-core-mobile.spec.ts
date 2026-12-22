@@ -33,4 +33,7 @@ test("SDK Core manifest and mobile file are served", async ({ api, config }) => 
       );
     }
   }
+
+  // At least one SDK copy must be declared in the manifest
+  expect(manifest.copies.length).toBeGreaterThan(0);
 });
