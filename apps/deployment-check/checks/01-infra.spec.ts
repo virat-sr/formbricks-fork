@@ -5,6 +5,7 @@ const test = tierTest("infra");
 
 test("app answers /health", async ({ api }) => {
   const response = await api.get("/health", { authenticated: false });
+  expect(response.status, "/health").toBe(200);
   if (response.status !== 200) {
     throw new CheckFailure(
       "App",
