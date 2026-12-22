@@ -12,6 +12,8 @@ test("SDK environment endpoint answers", async ({ api }) => {
     origin: "publicUrl",
   });
 
+  expect(response.status).toBe(200);
+
   const data = (response.json as { data?: unknown } | undefined)?.data;
   if (response.status !== 200 || typeof data !== "object" || data === null) {
     throw new CheckFailure(
@@ -24,6 +26,8 @@ test("SDK environment endpoint answers", async ({ api }) => {
 
 test("SDK bundle is served", async ({ api }) => {
   const response = await api.get("/js/formbricks.umd.cjs", { authenticated: false, origin: "publicUrl" });
+
+  expect(response.status).toBe(200);
 
   const problem = describeSdkBundleProblem(response);
   if (problem) {
