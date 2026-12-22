@@ -153,7 +153,7 @@ export const runChoiceProvenanceJourney = async (page: Page, users: UsersFixture
         };
         tx.oncomplete = () => resolve();
         tx.onabort = () => reject(new Error("Legacy progress fixture could not be written"));
-        tx.onerror = () => reject(tx.error);
+        tx.onerror = () => reject(tx.error instanceof Error ? tx.error : new Error(String(tx.error)));
       });
     } finally {
       db.close();
