@@ -287,9 +287,11 @@ export function findRawArrayBudgetViolation(
 ): TArrayBudgetViolation | null {
   const scan: TRawScan = { text, frames: [], total: 0, budget };
 
-  for (let index = 0; index < text.length; index += 1) {
+  let index = 0;
+  while (index < text.length) {
     const code = text.charCodeAt(index);
     if (isWhitespace(code) || code === COLON) {
+      index += 1;
       continue;
     }
 
@@ -297,6 +299,7 @@ export function findRawArrayBudgetViolation(
       if (!applyPunctuation(scan, code)) {
         return null;
       }
+      index += 1;
       continue;
     }
 
@@ -307,7 +310,7 @@ export function findRawArrayBudgetViolation(
     if (step.end === -1) {
       return null;
     }
-    index = step.end;
+    index = step.end + 1;
   }
 
   return null;
