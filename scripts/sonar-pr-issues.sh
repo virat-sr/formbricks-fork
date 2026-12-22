@@ -23,7 +23,7 @@ curl -fsS "${api}/project_pull_requests/list?project=${project}" |
       }
       console.log(`Analysed ${entry.commit?.sha?.slice(0, 10) ?? "?"} at ${entry.analysisDate}`);
     });' || status=$?
-if [ "${status}" -eq 3 ]; then exit 0; fi
+if [[ "${status}" -eq 3 ]]; then exit 0; fi
 if [ "${status}" -ne 0 ]; then exit "${status}"; fi
 
 PR="${pr}" PROJECT="${project}" API="${api}" node --input-type=module -e '
