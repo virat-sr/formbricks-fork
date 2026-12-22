@@ -128,9 +128,9 @@ export const printTopicSeedSql = () => {
         record(id, fieldId, "text", { text: `answer ${index + 1}`, emotion });
         if (leaf) members.push([topicRecordSql(tenant, id, fieldId), leaf]);
       });
-      if (nps !== undefined) record(id, "q_nps", "nps", { number: nps });
-      if (csat !== undefined) record(id, "q_csat", "csat", { number: csat });
-      if (ces !== undefined) record(id, "q_ces", "ces", { number: ces });
+      if (nps != undefined) record(id, "q_nps", "nps", { number: nps });
+      if (csat != undefined) record(id, "q_csat", "csat", { number: csat });
+      if (ces != undefined) record(id, "q_ces", "ces", { number: ces });
     }
     const runId = randomUUID();
     statements.push(...topicRunSql(tenant, runId, members), activateTopicRunSql(tenant, runId));
