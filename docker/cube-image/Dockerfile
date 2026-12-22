@@ -34,7 +34,7 @@ RUN set -eu; \
     echo "native.sha256 has no checksum for ${asset}. See \"Bumping Cube\" in README.md." >&2; \
     exit 1; \
   fi; \
-  curl -fsSL --retry 3 -o /tmp/native.tar.gz "https://github.com/cube-js/cube/releases/download/${asset}"; \
+  curl -fsSL --proto =https --retry 3 -o /tmp/native.tar.gz "https://github.com/cube-js/cube/releases/download/${asset}"; \
   echo "${checksum}  /tmp/native.tar.gz" | sha256sum -c -; \
   tar -xzf /tmp/native.tar.gz -C node_modules/@cubejs-backend/native; \
   test -f node_modules/@cubejs-backend/native/native/index.node; \
