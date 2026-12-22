@@ -190,7 +190,6 @@ pre::-webkit-scrollbar-thumb {
   vertical-align: middle;
   font-size: 14px;
   text-overflow: ellipsis;
-  width: 70px;
   overflow: hidden;
   height: 20px;
   text-align: left;
