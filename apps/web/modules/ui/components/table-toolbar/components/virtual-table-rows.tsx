@@ -42,7 +42,7 @@ const MeasuredRow = memo(function MeasuredRow({
   });
 });
 
-const spacer = (height: number) => height > 0 && <tr aria-hidden="true" style={{ height }} />;
+const spacer = (height: number) => height > 0 && <tr style={{ height }} />;
 
 /**
  * Render a window of single-row records and spacer rows inside the supplied table body.
