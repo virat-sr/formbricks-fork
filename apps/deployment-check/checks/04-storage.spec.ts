@@ -66,11 +66,6 @@ test("a file uploads and reads back", async ({ api, config }) => {
   const downloaded = await api.getBytes(
     data.fileUrl.startsWith("/") ? `${config.url}${data.fileUrl}` : data.fileUrl
   );
-  if (downloaded.status !== 200 || !downloaded.bytes.equals(TEST_PNG)) {
-    throw new CheckFailure(
-      "File storage",
-      `the uploaded file did not read back intact (HTTP ${downloaded.status}, ${downloaded.bytes.length} bytes)`,
-      "check the storage route and bucket permissions"
-    );
-  }
+  expect(downloaded.status).toBe(200);
+  expect(downloaded.bytes).toEqual(TEST_PNG);
 });
