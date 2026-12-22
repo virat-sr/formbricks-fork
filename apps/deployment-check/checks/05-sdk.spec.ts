@@ -1,5 +1,5 @@
 import { CheckFailure } from "../src/diagnostics.ts";
-import { tierTest } from "../src/fixtures.ts";
+import { tierTest, expect } from "../src/fixtures.ts";
 import { readState } from "../src/run-state.ts";
 import { describeSdkBundleProblem } from "../src/sdk.ts";
 
@@ -38,6 +38,8 @@ test("SDK bundle is served", async ({ api }) => {
 // The web shell (ADR 0072), served beside the old file until 7.0.
 test("Web shell bundle is served", async ({ api }) => {
   const response = await api.get("/js/sdk/web.umd.cjs", { authenticated: false, origin: "publicUrl" });
+
+  expect(response.status, "Web shell bundle response").toBe(200);
 
   const problem = describeSdkBundleProblem(response);
   if (problem) {
