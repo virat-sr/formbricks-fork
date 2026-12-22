@@ -337,7 +337,7 @@ function getEmbeddedKeys(securityContext) {
     keys.add(key);
   }
 
-  return Array.from(keys).sort();
+  return Array.from(keys).sort((a, b) => a.localeCompare(b));
 }
 
 const sha256Hex = (value) => crypto.createHash("sha256").update(value, "utf8").digest("hex");
