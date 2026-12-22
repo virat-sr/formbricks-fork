@@ -138,7 +138,7 @@ verify() {
     fi
   fi
 
-  if [ -n "${worker_pid}" ]; then
+  if [[ -n "${worker_pid}" ]]; then
     kill "${worker_pid}" 2>/dev/null || true
   fi
 
