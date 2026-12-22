@@ -60,7 +60,7 @@ project() {
   jq -c '{status, code, counters, truncated, readiness}' /tmp/authzed-survey-backfill.json 2>/dev/null || true
   jq -c '{status, delivered, remaining, deadLettered}' /tmp/authzed-outbox-drain.json 2>/dev/null || true
   echo "AuthZed projection took $((SECONDS - started_at))s"
-  if [ "${status}" -ne 0 ]; then
+  if [[ "${status}" -ne 0 ]]; then
     echo "::error::AuthZed backfill or outbox drain did not converge (exit ${status}). See the results above."
     exit "${status}"
   fi
@@ -98,7 +98,7 @@ start() {
       echo "AuthZed CI outbox worker exited before becoming ready"
       exit 1
     fi
-    if [ -f "${heartbeat_path}" ]; then
+    if [[ -f "${heartbeat_path}" ]]; then
       exit 0
     fi
     sleep 0.1
@@ -113,7 +113,7 @@ verify() {
   worker_pid="${AUTHZED_CI_OUTBOX_PID:-}"
   heartbeat_path="${AUTHZED_CI_OUTBOX_HEARTBEAT_PATH:-}"
 
-  if [ -z "${worker_pid}" ] || ! kill -0 "${worker_pid}" 2>/dev/null; then
+  if [[ -z "${worker_pid}" ]] || ! kill -0 "${worker_pid}" 2>/dev/null; then
     echo "AuthZed CI outbox worker is not running"
     status=1
   else
