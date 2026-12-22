@@ -73,3 +73,5 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ include "formbricks.hubSecretName" . }}
+          resources:
+            {{- toYaml .Values.hub.resources | nindent 12 }}
