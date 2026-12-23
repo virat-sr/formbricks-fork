@@ -85,7 +85,7 @@ start_postgres() {
   # how this first went red in CI while passing locally. The real server is the one listening on TCP.
   local attempt=1
   until docker exec "${container}" pg_isready --host 127.0.0.1 --username postgres >/dev/null 2>&1; do
-    if [ "${attempt}" -ge 90 ]; then
+    if [[ "${attempt}" -ge 90 ]]; then
       printf '%s\n' "PostgreSQL ${version} did not become ready." >&2
       exit 1
     fi
@@ -126,7 +126,7 @@ reset_spicedb() {
 }
 
 assert_spicedb_owned() {
-  [ "$(as_superuser "$1" "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = 'spicedb'")" = "spicedb" ] || {
+  [[ "$(as_superuser "$1" "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = 'spicedb'")" = "spicedb" ]] || {
     printf '%s\n' "$2: the spicedb database must exist and be owned by the spicedb role." >&2
     exit 1
   }
@@ -150,7 +150,7 @@ for version in "${postgres_versions[@]}"; do
     printf '%s\n%s\n' "Bootstrap failed for a CREATEROLE/CREATEDB administrator on ${version}:" "${output}" >&2
     exit 1
   fi
-  [ "$(as_superuser "${container}" "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = 'spicedb'")" = "spicedb" ] || {
+  [[ "$(as_superuser "${container}" "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = 'spicedb'")" = "spicedb" ]] || {
     printf '%s\n' "The spicedb database must exist and be owned by the spicedb role on ${version}." >&2
     exit 1
   }
@@ -175,7 +175,7 @@ for version in "${postgres_versions[@]}"; do
     printf '%s\n%s\n' "Bootstrap failed for the bundled superuser on ${version}:" "${output}" >&2
     exit 1
   fi
-  [ "$(as_superuser "${container}" "SELECT count(*) FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE r.rolname = 'spicedb' AND u.rolname = 'postgres'")" = "0" ] || {
+  [[ "$(as_superuser "${container}" "SELECT count(*) FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE r.rolname = 'spicedb' AND u.rolname = 'postgres'")" = "0" ]] || {
     printf '%s\n' "A superuser administrator must not be granted the spicedb role on ${version}." >&2
     exit 1
   }
@@ -188,12 +188,12 @@ for version in "${postgres_versions[@]}"; do
   as_superuser "${container}" "DROP DATABASE spicedb" >/dev/null
   server_version_num="$(as_superuser "${container}" 'SHOW server_version_num')"
   if output="$(run_bootstrap "${container}" fbadmin "${admin_password}")"; then
-    if [ "${server_version_num}" -ge 160000 ]; then
+  	  if [[ "${server_version_num}" -ge 160000 ]]; then
       printf '%s\n' "Bootstrap must fail without ADMIN OPTION on a pre-existing spicedb role (${version})." >&2
       exit 1
     fi
   else
-    if [ "${server_version_num}" -lt 160000 ]; then
+	    if [[ "${server_version_num}" -lt 160000 ]]; then
       printf '%s\n%s\n' "CREATEROLE alone must still adopt a pre-existing spicedb role on ${version}:" "${output}" >&2
       exit 1
     fi
@@ -262,7 +262,7 @@ for version in "${postgres_versions[@]}"; do
     printf '%s\n%s\n' "The refusal must name the admin values on ${version}, got:" "${output}" >&2
     exit 1
   }
-  if [ -n "$(as_superuser "${container}" "SELECT 1 FROM pg_roles WHERE rolname = 'spicedb'")" ]; then
+	  if [[ -n "$(as_superuser "${container}" "SELECT 1 FROM pg_roles WHERE rolname = 'spicedb'")" ]]; then
     printf '%s\n' "The refusal must happen before any SQL runs on ${version}." >&2
     exit 1
   fi
@@ -279,7 +279,7 @@ for version in "${postgres_versions[@]}"; do
     printf '%s\n%s\n' "The failure must name the first role's credentials on ${version}, got:" "${output}" >&2
     exit 1
   }
-  if [ -n "$(as_superuser "${container}" "SELECT 1 FROM pg_roles WHERE rolname = 'spicedb'")" ]; then
+	  if [[ -n "$(as_superuser "${container}" "SELECT 1 FROM pg_roles WHERE rolname = 'spicedb'")" ]]; then
     printf '%s\n' "A failed login must stop before any SQL runs on ${version}." >&2
     exit 1
   fi
