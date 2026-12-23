@@ -600,7 +600,7 @@ prepare_rustfs_credentials() {
     fi
   done
 
-  if [ "$present" -eq 4 ]; then
+  if [[ "$present" -eq 4 ]]; then
     echo "🔑 Keeping the existing RustFS credentials from .env."
     rustfs_admin_user="$admin_user"
     rustfs_admin_password="$admin_password"
