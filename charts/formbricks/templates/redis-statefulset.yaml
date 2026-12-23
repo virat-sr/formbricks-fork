@@ -51,6 +51,7 @@ spec:
       topologySpreadConstraints:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      automountServiceAccountToken: false
       containers:
         - name: valkey
           image: {{ include "formbricks.redisImage" . }}
