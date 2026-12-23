@@ -20,6 +20,9 @@ if ! timeout --kill-after=5s 120s pnpm exec playwright install-deps "$@"; then
   # A timeout during package configuration can leave dpkg interrupted even after its lock is released.
   timeout --kill-after=5s 30s sudo dpkg --configure -a
   ci_use_fallback_apt_mirror
+  # Run apt-get update first to fetch fresh package lists from the fallback mirror,
+  # which speeds up the subsequent install-deps by avoiding stale cache issues.
+  timeout --kill-after=5s 60s sudo apt-get update -o APT::Update::Error-Mode=any
   timeout --kill-after=5s 120s pnpm exec playwright install-deps "$@"
 fi
 exec pnpm exec playwright install "$@"
