@@ -16,8 +16,8 @@ common_args=(
 )
 
 grep -A2 'name: gateway-helm' "${chart_dir}/Chart.lock" | grep -q 'version: v1.8.4'
-test -f "${chart_dir}/charts/gateway-helm-v1.8.4.tgz"
-test ! -f "${chart_dir}/charts/gateway-helm-v1.7.1.tgz"
+[[ -f "${chart_dir}/charts/gateway-helm-v1.8.4.tgz" ]]
+[[ ! -f "${chart_dir}/charts/gateway-helm-v1.7.1.tgz" ]]
 
 if ! helm lint "${chart_dir}" "${common_args[@]}" > "${render_dir}/lint.log" 2>&1; then
   cat "${render_dir}/lint.log" >&2
@@ -133,14 +133,14 @@ rate_limit_env() {
   helm template qa "${chart_dir}" --set formbricks.webappUrl=https://qa.example.com \
     --set envoy.formbricks.ingress.host=api.qa.example.com "$@" | grep -c 'name: ENVOY_RATE_LIMITING_ENABLED' || true
 }
-test "$(rate_limit_env)" = 0
-test "$(rate_limit_env --set envoy.enabled=true)" = 0
-test "$(rate_limit_env --set envoy.enabled=true --set envoy.formbricks.policies.enabled=true)" != 0
-test "$(rate_limit_env --set envoy.enabled=true --set envoy.formbricks.policies.enabled=true \
-  --set envoy.formbricks.policies.v1Management=false)" = 0
-test "$(rate_limit_env --set envoy.enabled=true --set envoy.formbricks.policies.enabled=true \
-  --set envoy.formbricks.routes.storage=false)" = 0
-test "$(rate_limit_env --set envoy.enabled=true --set envoy.formbricks.policies.enabled=true \
-  --set envoy.formbricks.policies.v2Client=false)" = 0
+[[ "$(rate_limit_env)" == 0 ]]
+[[ "$(rate_limit_env --set envoy.enabled=true)" == 0 ]]
+[[ "$(rate_limit_env --set envoy.enabled=true --set envoy.formbricks.policies.enabled=true)" != 0 ]]
+[[ "$(rate_limit_env --set envoy.enabled=true --set envoy.formbricks.policies.enabled=true \
+  --set envoy.formbricks.policies.v1Management=false)" == 0 ]]
+[[ "$(rate_limit_env --set envoy.enabled=true --set envoy.formbricks.policies.enabled=true \
+  --set envoy.formbricks.routes.storage=false)" == 0 ]]
+[[ "$(rate_limit_env --set envoy.enabled=true --set envoy.formbricks.policies.enabled=true \
+  --set envoy.formbricks.policies.v2Client=false)" == 0 ]]
 
 echo "Envoy Gateway Helm validation passed"
