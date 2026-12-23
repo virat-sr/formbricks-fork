@@ -109,10 +109,9 @@ spec:
             failureThreshold: 5
           {{- with .Values.redis.master.resources }}
           resources:
-            {{- if .Values.redis.master.persistence.enabled }}
-            {{- $res := merge . (dict "requests" (dict "storage" (printf "\"%s\"" .Values.redis.master.persistence.size))) }}
-            {{- else }}
             {{- $res := . }}
+            {{- if $.Values.redis.master.persistence.enabled }}
+            {{- $res = merge $res (dict "requests" (dict "storage" ($.Values.redis.master.persistence.size | quote))) }}
             {{- end }}
             {{- toYaml $res | nindent 12 }}
           {{- end }}
