@@ -174,9 +174,9 @@ const embeddedMember = (key) => {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "")
+    .replace(/^_+/, "").replace(/_+$/, "")
     .slice(0, 24)
-    .replace(/_+$/, "");
+    .replace(/^_+/, "").replace(/_+$/, "");
   const hash = createHash("sha256").update(key, "utf8").digest("hex").slice(0, 8);
   return `FeedbackRecords.ed_${slug ? `${slug}_` : ""}${hash}`;
 };
