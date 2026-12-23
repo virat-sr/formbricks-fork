@@ -87,6 +87,9 @@ export const EXPECTED_UNENFORCED: readonly TUnenforced[] = [
   pin("ValidateResponsePatchRequest", "$", "requiredAtRuntime", "data"),
   pin("ValidateResponseRequest", "$|operation=create", "requiredAtRuntime", "data"),
   pin("ValidateResponseRequest", "$|operation=patch", "requiredAtRuntime", "data"),
+  // The pattern `^[^\x00]*$` (no null bytes) is approximated as `^[^\n]*$` (no newlines) by the generator.
+  pin("CreateTaxonomyTopicRequest", "$.label", "pattern", String.raw`^[^\x00]*$`),
+  pin("RenameTaxonomyTopicRequest", "$.label", "pattern", String.raw`^[^\x00]*$`),
   webUrl("CreateBannerCreativeRequest", "$.destination|type=link.url"),
   webUrl("CreateCreativeRequest", "$|type=banner.destination|type=link.url"),
   webUrl("CreateCreativeRequest", "$|type=feedbackButton.destination|type=link.url"),
