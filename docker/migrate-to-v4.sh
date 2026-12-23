@@ -521,10 +521,11 @@ add_s3_environment_variables() {
     local files_domain="$1"
     local https_setup="$2"
     
-    # Always use HTTPS for S3 endpoint URL (MinIO internal communication should be secured)
-    # Note: In a production setup with proper TLS termination via Traefik, clients connect via https
-    # This URL is used for Formbricks-to-MinIO communication, which is internal but should still be protected
-    local s3_endpoint_url="https://$files_domain"
+    if [[ "$https_setup" == "y" ]]; then
+        local s3_endpoint_url="https://$files_domain"
+    else
+        local s3_endpoint_url="http://$files_domain"
+    fi
     
     # Idempotently set/update S3 environment variables
     add_or_replace_env_var "S3_ACCESS_KEY" "$minio_service_user"
