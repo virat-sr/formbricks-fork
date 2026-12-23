@@ -32,7 +32,7 @@ container=""
 
 cleanup() {
   for container in "${containers[@]:-}"; do
-    [ -n "${container}" ] && docker rm --force "${container}" >/dev/null 2>&1 || true
+    [[ -n "${container}" ]] && docker rm --force "${container}" >/dev/null 2>&1 || true
   done
 }
 trap cleanup EXIT
