@@ -56,30 +56,30 @@ env_secret_ref() {
 assert_no_duplicate_env() {
   local name="$1" duplicates
   duplicates="$(grep -E '^[[:space:]]*- name: [A-Z_]+$' "${temp_dir}/${name}.yaml" | awk '{ print $3 }' | sort | uniq -d)"
-  [ -z "${duplicates}" ] || fail "${name}: Cube env names render more than once: ${duplicates}"
+  [[ -z "${duplicates}" ]] || fail "${name}: Cube env names render more than once: ${duplicates}"
 }
 
 # 1. Bundled defaults: every connection variable once, the password by reference to the server's Secret.
 render_cube default
 assert_no_duplicate_env default
 for variable in "${DB_VARIABLES[@]}"; do
-  [ "$(env_count "${variable}" "${temp_dir}/default.yaml")" = 1 ] || fail "default: ${variable} must render once."
+  [[ "$(env_count "${variable}" "${temp_dir}/default.yaml")" = 1 ]] || fail "default: ${variable} must render once."
 done
-[ "$(env_value CUBEJS_DB_HOST "${temp_dir}/default.yaml")" = formbricks-postgresql ] ||
+[[ "$(env_value CUBEJS_DB_HOST "${temp_dir}/default.yaml")" = formbricks-postgresql ]] ||
   fail "default: Cube must connect to the bundled PostgreSQL Service."
-[ "$(env_value CUBEJS_DB_USER "${temp_dir}/default.yaml")" = formbricks ] ||
+[[ "$(env_value CUBEJS_DB_USER "${temp_dir}/default.yaml")" = formbricks ]] ||
   fail "default: Cube must log in as the bundled PostgreSQL user."
-[ "$(env_secret_ref CUBEJS_DB_PASS "${temp_dir}/default.yaml")" = formbricks-app-secrets/POSTGRES_USER_PASSWORD ] ||
+[[ "$(env_secret_ref CUBEJS_DB_PASS "${temp_dir}/default.yaml")" = formbricks-app-secrets/POSTGRES_USER_PASSWORD ]] ||
   fail "default: CUBEJS_DB_PASS must reference formbricks-app-secrets/POSTGRES_USER_PASSWORD."
-[ "$(grep -A1 -E '^[[:space:]]*- name: CUBEJS_DB_PASS$' "${temp_dir}/default.yaml" | tail -n 1 | awk '{ print $1 }')" = "valueFrom:" ] ||
+[[ "$(grep -A1 -E '^[[:space:]]*- name: CUBEJS_DB_PASS$' "${temp_dir}/default.yaml" | tail -n 1 | awk '{ print $1 }')" = "valueFrom:" ]] ||
   fail "default: CUBEJS_DB_PASS must be supplied by reference, never as a literal value."
 
 # 2. A name set in cube.env replaces that default only.
 render_cube database-override --set cube.env.CUBEJS_DB_NAME=analytics
 assert_no_duplicate_env database-override
-[ "$(env_value CUBEJS_DB_NAME "${temp_dir}/database-override.yaml")" = analytics ] ||
+[[ "$(env_value CUBEJS_DB_NAME "${temp_dir}/database-override.yaml")" = analytics ]] ||
   fail "database-override: cube.env.CUBEJS_DB_NAME must win."
-[ "$(env_value CUBEJS_DB_USER "${temp_dir}/database-override.yaml")" = formbricks ] ||
+[[ "$(env_value CUBEJS_DB_USER "${temp_dir}/database-override.yaml")" = formbricks ]] ||
   fail "database-override: the bundled credentials must still render."
 
 # 3. Credentials the operator chose replace both bundled credentials, so the bundled password is never
@@ -89,22 +89,22 @@ render_cube credential-override \
   --set cube.env.CUBEJS_DB_PASS.valueFrom.secretKeyRef.name=cube-db \
   --set cube.env.CUBEJS_DB_PASS.valueFrom.secretKeyRef.key=password
 assert_no_duplicate_env credential-override
-[ "$(env_value CUBEJS_DB_USER "${temp_dir}/credential-override.yaml")" = cube_reader ] ||
+[[ "$(env_value CUBEJS_DB_USER "${temp_dir}/credential-override.yaml")" = cube_reader ]] ||
   fail "credential-override: cube.env.CUBEJS_DB_USER must win."
-[ "$(env_secret_ref CUBEJS_DB_PASS "${temp_dir}/credential-override.yaml")" = cube-db/password ] ||
+[[ "$(env_secret_ref CUBEJS_DB_PASS "${temp_dir}/credential-override.yaml")" = cube-db/password ]] ||
   fail "credential-override: cube.env.CUBEJS_DB_PASS must win."
-[ "$(env_value CUBEJS_DB_HOST "${temp_dir}/credential-override.yaml")" = formbricks-postgresql ] ||
+[[ "$(env_value CUBEJS_DB_HOST "${temp_dir}/credential-override.yaml")" = formbricks-postgresql ]] ||
   fail "credential-override: the bundled host must still render."
 
 render_cube password-only-override \
   --set cube.env.CUBEJS_DB_PASS.valueFrom.secretKeyRef.name=cube-db \
   --set cube.env.CUBEJS_DB_PASS.valueFrom.secretKeyRef.key=password
-[ "$(env_count CUBEJS_DB_USER "${temp_dir}/password-only-override.yaml")" = 0 ] ||
+[[ "$(env_count CUBEJS_DB_USER "${temp_dir}/password-only-override.yaml")" = 0 ]] ||
   fail "password-only-override: the bundled user must not be paired with another password."
 
 render_cube user-only-override --set cube.env.CUBEJS_DB_USER=cube_reader
 assert_no_duplicate_env user-only-override
-[ "$(env_value CUBEJS_DB_USER "${temp_dir}/user-only-override.yaml")" = cube_reader ] ||
+[[ "$(env_value CUBEJS_DB_USER "${temp_dir}/user-only-override.yaml")" = cube_reader ]] ||
   fail "user-only-override: cube.env.CUBEJS_DB_USER must win."
 [[ "$(env_count CUBEJS_DB_PASS "${temp_dir}/user-only-override.yaml")" = 0 ]] ||
   fail "user-only-override: the bundled password must not be paired with another user."
