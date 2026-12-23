@@ -20,9 +20,9 @@ export const parseVersion = (version: string): VersionInfo | null => {
   }
 
   return {
-    major: parseInt(match[1], 10),
-    minor: parseInt(match[2], 10),
-    patch: match[3] ? parseInt(match[3], 10) : 0, // Default to 0 if patch is missing
+    major: Number.parseInt(match[1], 10),
+    minor: Number.parseInt(match[2], 10),
+    patch: match[3] ? Number.parseInt(match[3], 10) : 0, // Default to 0 if patch is missing
     prerelease: match[4],
   };
 };
@@ -41,7 +41,7 @@ const comparePrereleaseVersions = (current: string, latest: string): number => {
 
     const aNum = isNumeric(a!);
     const bNum = isNumeric(b!);
-    if (aNum && bNum) return parseInt(b!, 10) - parseInt(a!, 10);
+    if (aNum && bNum) return Number.parseInt(b!, 10) - Number.parseInt(a!, 10);
     return b!.localeCompare(a!);
   };
 
