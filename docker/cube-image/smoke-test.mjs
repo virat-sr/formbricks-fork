@@ -433,7 +433,7 @@ const checkCorrectness = async (composeJsonPath, baseUrl, postgresContainer) => 
     environment,
     TRUTH_TENANT,
     { userId: "smoke-user" },
-    { edKeys: Object.values(TRUTH_KEYS).sort((a, b) => a.localeCompare(b)), answerKinds }
+    { edKeys: Object.values(TRUTH_KEYS).sort(), answerKinds }
   );
   const member = (name) => embeddedMember(TRUTH_KEYS[name]);
   const tenant = sqlString(TRUTH_TENANT);
