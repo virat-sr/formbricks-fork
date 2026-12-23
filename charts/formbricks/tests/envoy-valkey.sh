@@ -123,7 +123,7 @@ backend_services="$(helm template qa "${chart_dir}" "${common_args[@]}" "${envoy
   --set envoyRedis.metrics.enabled=true \
   --set envoy.config.envoyGateway.rateLimit.backend.redis.url=formbricks-envoy-redis-haproxy:6379 |
   awk '/^kind:/ { service = ($2 == "Service") } service && /^  name: formbricks-envoy-redis/ { print $2 }' | sort -u)"
-test "$(wc -l <<<"${backend_services}")" -ge 7
+[[ "$(wc -l <<<"${backend_services}")" -ge 7 ]]
 for service in ${backend_services}; do
   if [[ "${service}" == formbricks-envoy-redis-haproxy ]]; then continue; fi
   expect_render_failure 'envoyRedis.sentinel.enabled requires' "${envoy_redis_failover[@]}" \
