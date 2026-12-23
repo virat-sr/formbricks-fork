@@ -130,7 +130,7 @@ export const runChoiceProvenanceJourney = async (page: Page, users: UsersFixture
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("formbricks-offline");
       request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
+      request.onerror = () => reject(new Error(String(request.error)));
     });
     try {
       await new Promise<void>((resolve, reject) => {
