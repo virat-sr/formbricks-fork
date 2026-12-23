@@ -74,9 +74,4 @@ spec:
             - secretRef:
                 name: {{ include "formbricks.hubSecretName" . }}
           resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
-            limits:
-              cpu: 200m
-              memory: 512Mi
+            {{- toYaml .Values.hub.resources | nindent 12 }}

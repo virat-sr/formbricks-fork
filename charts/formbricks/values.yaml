@@ -67,7 +67,6 @@ migration:
   # Resource requests and limits for the migration job
   resources:
     limits:
-      cpu: 200m
       memory: 512Mi
     requests:
       memory: 256Mi
