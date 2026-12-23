@@ -2,7 +2,14 @@ import { z } from "zod";
 
 const ZBaseUrl = z
   .url({ protocol: /^https?$/, message: "must be an http(s) URL such as https://formbricks.example.com" })
-  .transform((value) => value.replace(/\/+$/, ""));
+  .transform((value) => {
+    // Remove trailing slashes - use simple loop instead of regex with + quantifier to avoid backtracking
+    let result = value;
+    while (result.endsWith("/")) {
+      result = result.slice(0, -1);
+    }
+    return result;
+  });
 
 const ZEnv = z.object({
   FORMBRICKS_URL: ZBaseUrl,
