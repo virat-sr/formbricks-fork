@@ -700,19 +700,15 @@ interface SurveyBlock {
 
 type ResponseValue = string | number | string[] | Record<string, string>;
 
-const generateQuestionResponse = (
-  q: SurveyQuestion,
-  index: number,
-  random: () => number = Math.random
-): ResponseValue | undefined => {
+const generateQuestionResponse = (q: SurveyQuestion, index: number): ResponseValue | undefined => {
   const responseGenerators: Record<SurveyElementType, () => ResponseValue | undefined> = {
     openText: () => `Sample response ${String(index)}`,
     multipleChoiceSingle: () =>
-      q.choices ? q.choices[Math.floor(random() * q.choices.length)].label.default : undefined,
+      q.choices ? q.choices[Math.floor(Math.random() * q.choices.length)].label.default : undefined,
     multipleChoiceMulti: () =>
       q.choices ? [q.choices[0].label.default, q.choices[1].label.default] : undefined,
-    nps: () => Math.floor(random() * 11),
-    rating: () => (q.range ? Math.floor(random() * q.range) + 1 : undefined),
+    nps: () => Math.floor(Math.random() * 11),
+    rating: () => (q.range ? Math.floor(Math.random() * q.range) + 1 : undefined),
     cta: () => "clicked",
     consent: () => "accepted",
     date: () => new Date().toISOString().split("T")[0],
@@ -721,13 +717,13 @@ const generateQuestionResponse = (
       if (q.rows && q.columns) {
         for (const row of q.rows) {
           matrixData[row.label.default] =
-            q.columns[Math.floor(random() * q.columns.length)].label.default;
+            q.columns[Math.floor(Math.random() * q.columns.length)].label.default;
         }
       }
       return matrixData;
     },
     ranking: () =>
-      q.choices ? q.choices.map((c) => c.label.default).sort(() => random() - 0.5) : undefined,
+      q.choices ? q.choices.map((c) => c.label.default).sort(() => Math.random() - 0.5) : undefined,
     address: () => ({
       addressLine1: "Main St 1",
       city: "Berlin",
