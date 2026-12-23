@@ -354,9 +354,11 @@ function getEmbeddedMemberSuffix(key) {
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+/, "").replace(/_+$/, "")
+    .replace(/^_+/, "")
+    .replace(/_+$/, "")
     .slice(0, 24)
-    .replace(/^_+/, "").replace(/_+$/, "");
+    .replace(/^_+/, "")
+    .replace(/_+$/, "");
   const hash = sha256Hex(key).slice(0, 8);
   return slug ? `${slug}_${hash}` : hash;
 }
