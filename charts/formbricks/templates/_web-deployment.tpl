@@ -83,6 +83,7 @@ spec:
       {{- if .Values.deployment.hostNetwork }}
       hostNetwork: true
       {{- end }}
+      automountServiceAccountToken: false
       {{- if .Values.rbac.serviceAccount.enabled }}
       serviceAccountName: {{ .Values.rbac.serviceAccount.name | default (include "formbricks.name" .) }}
       {{- end }}

@@ -51,6 +51,7 @@ spec:
       topologySpreadConstraints:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      automountServiceAccountToken: false
       containers:
         - name: valkey
           image: {{ include "formbricks.redisImage" . }}
@@ -108,7 +109,11 @@ spec:
             failureThreshold: 5
           {{- with .Values.redis.master.resources }}
           resources:
-            {{- toYaml . | nindent 12 }}
+            {{- $res := . }}
+            {{- if $.Values.redis.master.persistence.enabled }}
+            {{- $res = merge $res (dict "requests" (dict "storage" ($.Values.redis.master.persistence.size | quote))) }}
+            {{- end }}
+            {{- toYaml $res | nindent 12 }}
           {{- end }}
           volumeMounts:
             - name: redis-config

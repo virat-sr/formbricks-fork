@@ -29,7 +29,7 @@ write_rustfs_init_script() {
   # A template that is the target itself (formbricks.sh kept inside formbricks/) is the bootstrap installed by the
   # previous release, not a template: write the embedded one instead. Copying it onto itself would also fail, and
   # under set -e that would end an update after the stack is stopped.
-  if [ -n "$template_path" ] && [ -f "$template_path" ] && [ ! "$template_path" -ef "$target_path" ]; then
+  if [[ -n "$template_path" ]] && [[ -f "$template_path" ]] && [[ ! "$template_path" -ef "$target_path" ]]; then
     cp "$template_path" "$target_path"
     chmod 755 "$target_path"
     return
@@ -184,7 +184,7 @@ detect_docker_apt_repository() {
   local os_release_file="${1:-/etc/os-release}"
   local distro codename
 
-  [ -r "$os_release_file" ] || return 1
+  [[ -r "$os_release_file" ]] || return 1
   distro=$(. "$os_release_file" && printf '%s' "${ID:-}") || return 1
 
   case "$distro" in
@@ -313,7 +313,7 @@ setup_docker_apt_repository() (
   trap 'exit 130' INT
   trap 'exit 143' TERM
 
-  if ! curl -fsSL -o "$temp_dir/docker-key.asc" "https://download.docker.com/linux/$distro/gpg"; then
+  if ! curl --proto =https -fsSL -o "$temp_dir/docker-key.asc" "https://download.docker.com/linux/$distro/gpg"; then
     echo "❌ Could not download Docker's $distro repository key." >&2
     exit 1
   fi
@@ -445,7 +445,7 @@ render_existing_compose() {
   local env_file="${2:-}"
   local compose_args=(-f "$compose_file")
 
-  if [ -n "$env_file" ]; then
+  if [[ -n "$env_file" ]]; then
     compose_args=(--env-file "$env_file" "${compose_args[@]}")
   fi
 
@@ -499,8 +499,8 @@ read_existing_postgres_password() {
   local compose_file="${2:-docker-compose.yml}"
   local existing_password
 
-  if [ -f "$env_file" ]; then
-    if [ ! -f "$compose_file" ]; then
+  if [[ -f "$env_file" ]]; then
+    if [[ ! -f "$compose_file" ]]; then
       echo "❌ Could not safely resolve the existing PostgreSQL password. Refusing to rewrite $env_file." >&2
       return 1
     fi
@@ -600,7 +600,7 @@ prepare_rustfs_credentials() {
     fi
   done
 
-  if [ "$present" -eq 4 ]; then
+  if [[ "$present" -eq 4 ]]; then
     echo "🔑 Keeping the existing RustFS credentials from .env."
     rustfs_admin_user="$admin_user"
     rustfs_admin_password="$admin_password"
@@ -620,7 +620,7 @@ prepare_rustfs_credentials() {
   rustfs_admin_password=$(openssl rand -base64 20)
   rustfs_service_user="formbricks-service-$(openssl rand -hex 4)"
   rustfs_service_password=$(openssl rand -base64 20)
-  if [ -z "$rustfs_admin_password" ] || [ -z "$rustfs_service_password" ]; then
+  if [[ -z "$rustfs_admin_password" ]] || [[ -z "$rustfs_service_password" ]]; then
     echo "❌ Could not generate the RustFS credentials with openssl." >&2
     return 1
   fi
@@ -651,7 +651,7 @@ write_install_secrets() {
   auth_secret=${existing_auth_secret:-$(openssl rand -hex 32)}
   encryption_key=${existing_encryption_key:-$(openssl rand -hex 32)}
   cron_secret=${existing_cron_secret:-$(openssl rand -hex 32)}
-  if [ -z "$auth_secret" ] || [ -z "$encryption_key" ] || [ -z "$cron_secret" ]; then
+  if [[ -z "$auth_secret" ]] || [[ -z "$encryption_key" ]] || [[ -z "$cron_secret" ]]; then
     echo "❌ Could not generate the app's secrets with openssl."
     return 1
   fi
@@ -680,13 +680,13 @@ write_install_secrets() {
   fi
   report_install_secret "CRON_SECRET" "$existing_cron_secret"
 
-  if [ -f "$env_file" ]; then
+  if [[ -f "$env_file" ]]; then
     env_file_existed="y"
   fi
   write_generated_env_file "$env_file" "$postgres_password" || return 1
-  if [ "$env_file_existed" = "y" ]; then
+  if [[ "$env_file_existed" = "y" ]]; then
     echo "🚗 Kept the existing PostgreSQL, Hub, Cube, and AuthZed secrets in .env and generated any that were missing."
-  elif [ -n "$postgres_password" ]; then
+  elif [[ -n "$postgres_password" ]]; then
     echo "🚗 Kept the existing PostgreSQL password and generated Hub, Cube, and AuthZed secrets in .env."
   else
     echo "🚗 Generated PostgreSQL, Hub, Cube, and AuthZed secrets in .env successfully!"
@@ -714,7 +714,7 @@ report_install_secret() {
   local key="$1"
   local existing_value="$2"
 
-  if [ -n "$existing_value" ]; then
+  if [[ -n "$existing_value" ]]; then
     echo "🚗 Kept the existing $key."
   else
     echo "🚗 $key updated successfully!"
@@ -785,8 +785,8 @@ write_generated_env_file() (
   cubejs_api_secret=${cubejs_api_secret:-$(openssl rand -hex 32)}
   authzed_token=${authzed_token:-$(openssl rand -hex 32)}
   authzed_database_password=${authzed_database_password:-$(openssl rand -hex 32)}
-  if [ -z "$postgres_password" ] || [ -z "$hub_api_key" ] || [ -z "$cubejs_api_secret" ] ||
-    [ -z "$authzed_token" ] || [ -z "$authzed_database_password" ]; then
+  if [[ -z "$postgres_password" ]] || [[ -z "$hub_api_key" ]] || [[ -z "$cubejs_api_secret" ]] ||
+    [[ -z "$authzed_token" ]] || [[ -z "$authzed_database_password" ]]; then
     echo "❌ Could not generate the .env secrets with openssl." >&2
     exit 1
   fi
@@ -798,7 +798,7 @@ write_generated_env_file() (
 
   # A Hub key or Cube secret the file already holds stays, like the AuthZed ones below: the Hub's callers and Cube's
   # tokens are bound to it (ENG-7615). Only an empty one is replaced.
-  if [ -f "$env_file" ]; then
+  if [[ -f "$env_file" ]]; then
     awk '
       /^[[:space:]]*(export[[:space:]]+)?(POSTGRES_PASSWORD|POSTGRES_PASSWORD_URL_ENCODED|CUBEJS_JWT_ISSUER|CUBEJS_JWT_AUDIENCE)[[:space:]]*=/ { next }
       /^[[:space:]]*(export[[:space:]]+)?(HUB_API_KEY|CUBEJS_API_SECRET)[[:space:]]*=[[:space:]]*(""|\047\047)?[[:space:]]*(#.*)?$/ { next }
@@ -1129,7 +1129,7 @@ install_formbricks() {
   echo "📁 Created Formbricks Quickstart directory at ./formbricks."
 
   existing_postgres_password=""
-  if [ -f ".env" ] || [ -f "docker-compose.yml" ]; then
+  if [[ -f ".env" ]] || [[ -f "docker-compose.yml" ]]; then
     if ! existing_postgres_password=$(read_existing_postgres_password ".env" "docker-compose.yml"); then
       echo "Set POSTGRES_PASSWORD in .env manually, then rerun this script."
       exit 1
@@ -1337,18 +1337,18 @@ EOT
   fi
 
   echo "📥 Downloading docker-compose.yml from Formbricks GitHub repository..."
-  curl -fsSL -o docker-compose.yml https://raw.githubusercontent.com/formbricks/formbricks/stable/docker/docker-compose.yml
+  curl --proto =https -fsSL -o docker-compose.yml https://raw.githubusercontent.com/formbricks/formbricks/stable/docker/docker-compose.yml
   echo "📥 Downloading AuthZed database bootstrap helper..."
   authzed_bootstrap_commit="10d5ad908491a8a818aef3c6ada91fa4fdc30b03"
   authzed_bootstrap_sha256="70975701cdf0dcffef5d3573a7514360e87428bb07cc4bfb4dbf47ae0c2e93a5"
-  curl -fsSL -o authzed-postgres-bootstrap.sh \
+  curl --proto =https -fsSL -o authzed-postgres-bootstrap.sh \
     "https://raw.githubusercontent.com/formbricks/formbricks/${authzed_bootstrap_commit}/docker/authzed-postgres-bootstrap.sh"
   printf '%s  %s\n' "$authzed_bootstrap_sha256" authzed-postgres-bootstrap.sh | sha256sum --check --status -
   chmod 700 authzed-postgres-bootstrap.sh
   mkdir -p cube/schema
   echo "📥 Downloading Cube.js configuration for XM Suite v5 analytics..."
   for cube_file in "${bundled_cube_files[@]}"; do
-    curl -fsSL -o "$cube_file" "$stable_docker_files_url/$cube_file"
+    curl --proto =https -fsSL -o "$cube_file" "$stable_docker_files_url/$cube_file"
   done
 
   echo "🚙 Updating docker-compose.yml with your custom inputs..."
@@ -2917,7 +2917,7 @@ refresh_bundled_cube_files() {
   rm -rf "$staging_dir"
   for cube_file in "${bundled_cube_files[@]}"; do
     if ! { mkdir -p "$(dirname "$staging_dir/${cube_file#cube/}")" &&
-      curl -fsSL -o "$staging_dir/${cube_file#cube/}" "$files_url/$cube_file"; }; then
+      curl --proto =https -fsSL -o "$staging_dir/${cube_file#cube/}" "$files_url/$cube_file"; }; then
       keep_current_cube_model "Could not download $cube_file from $release_ref"
       return 1
     fi
@@ -3091,7 +3091,7 @@ update_formbricks() {
   refresh_bundled_cube_files || true
   # The bundled RustFS bootstrap re-applies the bucket policy on every start, so rewriting it here carries a
   # permission this release added to the policy of an installation that already has one.
-  if [ -f rustfs-init.sh ]; then
+  if [[ -f rustfs-init.sh ]]; then
     write_rustfs_init_script rustfs-init.sh
   fi
   if ! sudo docker compose up -d --wait postgres; then

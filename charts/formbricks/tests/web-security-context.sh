@@ -52,7 +52,7 @@ done
 if grep -q 'mountPath: /home/nextjs/packages/database/.prisma-migrations' <<<"${default_render}"; then
   fail "The migration staging mount is only needed when startup migrations run"
 fi
-test "$(grep -c 'emptyDir: {}' <<<"${default_render}")" -eq 2 || fail "Expected exactly two default emptyDir volumes"
+[[ "$(grep -c 'emptyDir: {}' <<<"${default_render}")" -eq 2 ]] || fail "Expected exactly two default emptyDir volumes"
 
 # Explicit overrides survive, independently of the Pod-level context.
 override_render="$(render \
@@ -77,7 +77,7 @@ operator_tmp_render="$(render \
   --set 'deployment.extraVolumes[0].emptyDir.medium=Memory' \
   --set 'deployment.extraVolumeMounts[0].name=scratch' \
   --set 'deployment.extraVolumeMounts[0].mountPath=/tmp')"
-test "$(grep -c 'mountPath: /tmp$' <<<"${operator_tmp_render}")" -eq 1 || fail "Expected a single /tmp mount"
+[[ "$(grep -c 'mountPath: /tmp$' <<<"${operator_tmp_render}")" -eq 1 ]] || fail "Expected a single /tmp mount"
 if grep -q 'name: writable-tmp' <<<"${operator_tmp_render}"; then
   fail "The chart must not mount /tmp when the operator already does"
 fi
@@ -88,10 +88,8 @@ name_clash_render="$(render \
   --set 'deployment.extraVolumes[0].emptyDir.medium=Memory' \
   --set 'deployment.extraVolumeMounts[0].name=writable-tmp' \
   --set 'deployment.extraVolumeMounts[0].mountPath=/scratch')"
-test "$(grep -cE -- '(- | )name: writable-tmp$' <<<"${name_clash_render}")" -eq 2 \
-  || fail "Expected the operator's writable-tmp volume and mount only"
-test "$(grep -c -- '- name: formbricks-writable-tmp$' <<<"${name_clash_render}")" -eq 2 \
-  || fail "Expected the chart's /tmp volume and mount under a non-clashing name"
+[[ "$(grep -cE -- '(- | )name: writable-tmp$' <<<"${name_clash_render}")" -eq 2 ]] || fail "Expected the operator's writable-tmp volume and mount only"
+[[ "$(grep -c -- '- name: formbricks-writable-tmp$' <<<"${name_clash_render}")" -eq 2 ]] || fail "Expected the chart's /tmp volume and mount under a non-clashing name"
 grep -A1 -- '- name: formbricks-writable-tmp$' <<<"${name_clash_render}" | grep -q 'mountPath: /tmp$' \
   || fail "Expected the renamed chart volume to mount /tmp"
 

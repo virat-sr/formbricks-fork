@@ -48,7 +48,7 @@ helm template qa "${chart_dir}" "${common_args[@]}" "${envoy_redis_failover[@]}"
   >"${render_dir}/envoy-redis-auth-failover.yaml"
 grep -q 'masteruser default' "${render_dir}/envoy-redis-auth-failover.yaml"
 grep -qF 'tcp-check send AUTH\ default\ "${VALKEY_CHECK_PASSWORD}"' "${render_dir}/envoy-redis-auth-failover.yaml"
-test "$(grep -c 'name: envoy-redis-users' "${render_dir}/envoy-redis-auth-failover.yaml")" -ge 3
+[[ $(grep -c 'name: envoy-redis-users' "${render_dir}/envoy-redis-auth-failover.yaml") -ge 3 ]]
 expect_render_failure 'envoyRedis.auth.enabled requires a REDIS_AUTH entry' "${envoy_redis_failover[@]}" "${envoy_redis_auth[@]}" \
   --set envoy.config.envoyGateway.rateLimit.backend.redis.url=formbricks-envoy-redis-haproxy:6379
 # Turning the policy on is enough: the chart's default admits labelled clients only.
@@ -140,7 +140,7 @@ expect_render_failure 'envoyRedis.auth.enabled requires a REDIS_AUTH entry' "${e
   --set envoy.config.envoyGateway.rateLimit.backend.redis.url="${long_haproxy}:6379"
 # So are the backend's other Services, which reach replicas.
 long_headless="$(awk '/^kind: Service$/{s=1} s && /^  name: .*-headless$/{print $2; exit}' "${render_dir}/envoy-redis-long-failover.yaml")"
-test -n "${long_headless}" && test "${long_headless#"${long_name}"}" = "${long_headless}"
+[[ -n "${long_headless}" ]] && [[ "${long_headless#"${long_name}"}" = "${long_headless}" ]]
 expect_render_failure "use ${long_haproxy}:6379" "${envoy_redis_failover[@]}" \
   --set envoyRedis.fullnameOverride="${long_name}" \
   --set envoy.config.envoyGateway.rateLimit.backend.redis.url="${long_headless}:6379"

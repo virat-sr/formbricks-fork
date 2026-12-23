@@ -383,7 +383,10 @@ export function checkIncompleteTranslations(
     }
 
     if (missingKeys.length > 0) {
-      incompleteTranslations.set(locale, missingKeys.sort());
+      incompleteTranslations.set(
+        locale,
+        missingKeys.sort((a, b) => a.localeCompare(b))
+      );
     }
   }
 
@@ -680,7 +683,7 @@ export function displayResults(results: ScanResults, packageName: string, defaul
   if (results.missingKeys.size > 0) {
     console.log(`❌ MISSING KEYS (${results.missingKeys.size.toString()}):\n`);
     console.log("   These keys are used in code but not found in translation files:\n");
-    const sortedMissingKeys = Array.from(results.missingKeys).sort();
+    const sortedMissingKeys = Array.from(results.missingKeys).sort((a, b) => a.localeCompare(b));
     sortedMissingKeys.forEach((key) => {
       console.log(`   • ${key}`);
     });
@@ -689,7 +692,7 @@ export function displayResults(results: ScanResults, packageName: string, defaul
   if (results.unusedKeys.size > 0) {
     console.log(`\n⚠️  UNUSED KEYS (${results.unusedKeys.size.toString()}):\n`);
     console.log("   These keys exist in translation files but are not used in code:\n");
-    const sortedUnusedKeys = Array.from(results.unusedKeys).sort();
+    const sortedUnusedKeys = Array.from(results.unusedKeys).sort((a, b) => a.localeCompare(b));
     sortedUnusedKeys.forEach((key) => {
       console.log(`   • ${key}`);
     });
@@ -714,7 +717,7 @@ export function displayResults(results: ScanResults, packageName: string, defaul
   if (results.keysWithSpaces.size > 0) {
     console.log(`\n❌ KEYS WITH SPACES (${results.keysWithSpaces.size.toString()}):\n`);
     console.log("   Translation keys should not contain spaces. These keys have spaces:\n");
-    const sortedKeysWithSpaces = Array.from(results.keysWithSpaces).sort();
+    const sortedKeysWithSpaces = Array.from(results.keysWithSpaces).sort((a, b) => a.localeCompare(b));
     sortedKeysWithSpaces.forEach((key) => {
       // Show the key with visible spaces marked
       const visualKey = key.replaceAll(" ", "␣").replaceAll("\t", "⇥").replaceAll("\n", "↵");

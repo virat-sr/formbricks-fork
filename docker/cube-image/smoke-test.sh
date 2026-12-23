@@ -12,7 +12,7 @@
 # and CUBE_SMOKE_TRUTH_SUBMISSIONS sizes the tenant the correctness checks run on (3000 by default).
 set -euo pipefail
 
-if [ "$#" -ne 1 ]; then
+if [[ "$#" -ne 1 ]]; then
   echo "usage: $0 <image>" >&2
   exit 2
 fi
@@ -32,7 +32,7 @@ work_dir="$(mktemp -d)"
 
 cleanup() {
   local status=$?
-  if [ "$status" -ne 0 ] && docker container inspect "$cube" >/dev/null 2>&1; then
+  if [[ "$status" -ne 0 ]] && docker container inspect "$cube" >/dev/null 2>&1; then
     echo "--- $cube logs ---" >&2
     docker logs "$cube" >&2 2>&1 || true
   fi
@@ -63,7 +63,7 @@ wait_for() {
 }
 
 container_stopped() {
-  [ "$(docker inspect -f '{{.State.Running}}' "$1")" = "false" ]
+  [[ "$(docker inspect -f '{{.State.Running}}' "$1")" = "false" ]]
 }
 
 postgres_password="$(node "$helper" random-hex 16)"
@@ -109,10 +109,10 @@ for attempt in $(seq 1 120); do
   if curl -fsS -o /dev/null "$cube_url/readyz" 2>/dev/null; then
     break
   fi
-  if [ "$(docker inspect -f '{{.State.Running}}' "$cube")" != "true" ]; then
+  if [[ "$(docker inspect -f '{{.State.Running}}' "$cube")" != "true" ]]; then
     fail "Cube exited before /readyz answered"
   fi
-  if [ "$attempt" -eq 120 ]; then
+  if [[ "$attempt" -eq 120 ]]; then
     fail "Cube /readyz did not answer 200 within 120s"
   fi
   sleep 1
@@ -129,7 +129,7 @@ node "$helper" check-correctness "$work_dir/compose.json" "$cube_url" "$postgres
 node "$helper" check-topics "$work_dir/compose.json" "$cube_url" "$postgres"
 
 # Opt-in (CUBE_SMOKE_BENCH_SUBMISSIONS=20000): times 1-25 answer-rule self-joins over a large tenant.
-if [ -n "${CUBE_SMOKE_BENCH_SUBMISSIONS:-}" ]; then
+if [[ -n "${CUBE_SMOKE_BENCH_SUBMISSIONS:-}" ]]; then
   node "$helper" bench-seed-sql "$CUBE_SMOKE_BENCH_SUBMISSIONS" |
     docker exec -i "$postgres" psql -v ON_ERROR_STOP=1 -q -U postgres -d formbricks
   node "$helper" bench-joins "$work_dir/compose.json" "$cube_url" "$CUBE_SMOKE_BENCH_SUBMISSIONS"
@@ -143,7 +143,7 @@ node "$helper" run "$work_dir/compose-without-secret.json" cube --image "$image"
 wait_for "the container without a secret to exit" 60 container_stopped "$cube_without_secret"
 exit_code="$(docker inspect -f '{{.State.ExitCode}}' "$cube_without_secret")"
 logs="$(docker logs "$cube_without_secret" 2>&1)"
-if [ "$exit_code" -eq 0 ] || [[ "$logs" != *"CUBEJS_API_SECRET is required to run Cube"* ]]; then
+if [[ "$exit_code" -eq 0 ]] || [[ "$logs" != *"CUBEJS_API_SECRET is required to run Cube"* ]]; then
   echo "$logs" >&2
   fail "a container without CUBEJS_API_SECRET exited $exit_code without the expected error"
 fi

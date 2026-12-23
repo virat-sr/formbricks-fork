@@ -42,6 +42,7 @@ spec:
       {{- if .Values.rbac.serviceAccount.enabled }}
       serviceAccountName: {{ .Values.rbac.serviceAccount.name | default (include "formbricks.name" .) }}
       {{- end }}
+      automountServiceAccountToken: false
       {{- if .Values.deployment.securityContext }}
       securityContext:
         {{- toYaml .Values.deployment.securityContext | nindent 8 }}
@@ -66,6 +67,9 @@ spec:
           resources:
             {{- toYaml .Values.migration.resources | nindent 12 }}
           {{- end }}
+          volumeMounts:
+            - name: migration-storage
+              mountPath: /app/.prisma
       {{- end }}
       containers:
         - name: migration
@@ -75,10 +79,16 @@ spec:
             - node
             - packages/database/dist/scripts/apply-migrations.js
           {{- include "formbricks.migrationEnvironment" . | nindent 10 }}
+          volumeMounts:
+            - name: migration-storage
+              mountPath: /app/.prisma
           {{- if .Values.migration.resources }}
           resources:
             {{- toYaml .Values.migration.resources | nindent 12 }}
           {{- end }}
+          volumes:
+            - name: migration-storage
+              emptyDir: {}
 {{- end }}
 
 {{- end }}

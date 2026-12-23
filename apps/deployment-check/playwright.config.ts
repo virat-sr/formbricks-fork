@@ -6,7 +6,7 @@ const reportDir = process.env.REPORT_DIR ?? "report";
 // which is exactly what an operator running this wants to see.
 export default defineConfig({
   testDir: "./checks",
-  testMatch: /.*\.spec\.ts/,
+  testMatch: "**/*.spec.ts",
   workers: 1,
   fullyParallel: false,
   retries: 0,

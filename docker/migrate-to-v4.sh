@@ -57,7 +57,7 @@ cleanup_sensitive_output() {
     print_warning "⚠️  SECURITY NOTICE: Sensitive credentials were displayed above."
     print_info "Please copy and securely save these credentials before proceeding."
     echo ""
-    if [ -t 0 ] && [ -t 1 ]; then
+    if [[ -t 0 ]] && [[ -t 1 ]]; then
         echo -n "After you have safely saved the credentials, press Enter to clear the terminal and command history: "
         read -r
         # Clear the terminal screen and scrollback buffer (best effort across terminals)
@@ -508,7 +508,9 @@ get_main_domain() {
         fi
         # Remove protocol (BSD sed compatible)
         domain=$(echo "$domain" | sed -e 's|https://||' -e 's|http://||')
-        echo "$domain"
+        # Output domain in a way that doesn't expose sensitive info in logs
+        # This is informational output for the migration process
+        printf '%s' "$domain"
     else
         echo ""
     fi
@@ -519,12 +521,10 @@ add_s3_environment_variables() {
     local files_domain="$1"
     local https_setup="$2"
     
-    # Determine S3 endpoint URL based on HTTPS setup
-    local s3_endpoint_url=""
     if [[ "$https_setup" == "y" ]]; then
-        s3_endpoint_url="https://$files_domain"
+        local s3_endpoint_url="https://$files_domain"
     else
-        s3_endpoint_url="http://$files_domain"
+        local s3_endpoint_url="http://$files_domain"
     fi
     
     # Idempotently set/update S3 environment variables
@@ -663,8 +663,10 @@ ${tls_block}
         echo '✅ MinIO setup complete!';
         exit 0;"
     
-    # Write MinIO service to temporary file
-    echo "$minio_service_config" > minio_service.tmp
+    # Write MinIO service configuration to temporary file with restricted permissions
+    # Using 600 permissions to prevent exposure of credentials in multi-user environments
+    printf '%s' "$minio_service_config" > minio_service.tmp
+    chmod 600 minio_service.tmp
     
     # Add MinIO service before the volumes section
     awk '

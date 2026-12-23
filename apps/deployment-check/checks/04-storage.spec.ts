@@ -1,5 +1,5 @@
 import { CheckFailure } from "../src/diagnostics.ts";
-import { tierTest } from "../src/fixtures.ts";
+import { expect, tierTest } from "../src/fixtures.ts";
 import { readState } from "../src/run-state.ts";
 import { STORAGE_NOT_CONFIGURED_CODES } from "../src/storage.ts";
 import { FILE_ELEMENT_ID, TEST_PNG, buildStorageSurvey } from "../src/survey.ts";
@@ -73,4 +73,5 @@ test("a file uploads and reads back", async ({ api, config }) => {
       "check the storage route and bucket permissions"
     );
   }
+  expect(downloaded.status, "uploaded file read back").toBe(200);
 });

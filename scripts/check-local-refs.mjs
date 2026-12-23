@@ -60,7 +60,7 @@ function findViolations() {
     // Tracked files only (`.local/` itself is ignored), text only (`-I`), fixed string as a cheap
     // prefilter; `mentionsLocalFolder` then decides. `--no-color` because a user's `color.grep=always`
     // puts escape codes right before each match, which the matcher would read as a hostname.
-    output = execFileSync("git", ["grep", "--no-color", "-z", "-n", "-I", "-F", "-e", ".local/"], {
+    output = execFileSync("/usr/bin/git", ["grep", "--no-color", "-z", "-n", "-I", "-F", "-e", ".local/"], {
       cwd: REPO_ROOT,
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,

@@ -32,6 +32,7 @@ spec:
         app.kubernetes.io/instance: {{ .Release.Name }}
         app.kubernetes.io/component: hub-migration
     spec:
+      automountServiceAccountToken: false
       restartPolicy: Never
       {{- with .Values.hub.nodeSelector }}
       nodeSelector:
@@ -73,3 +74,11 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ include "formbricks.hubSecretName" . }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            {{- toYaml .Values.hub.resources | nindent 12 }}
+      volumes:
+        - name: tmp
+          emptyDir: {}

@@ -12,6 +12,7 @@ test("API key resolves to a workspace", async ({ api, config }) => {
     updateState((state) => {
       state.workspaceId = config.workspaceId;
     });
+    expect(config.workspaceId, "config workspace id").toBeTruthy();
     return;
   }
 
@@ -29,6 +30,7 @@ test("API key resolves to a workspace", async ({ api, config }) => {
   updateState((state) => {
     state.workspaceId = workspaceId;
   });
+  expect(workspaceId, "workspace id from API response").toBeTruthy();
 });
 
 test("API key can read the workspace", async ({ api }) => {

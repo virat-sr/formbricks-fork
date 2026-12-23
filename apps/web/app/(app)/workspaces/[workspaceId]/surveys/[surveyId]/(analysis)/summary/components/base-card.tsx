@@ -43,7 +43,7 @@ export const BaseCard = ({
             <p className="flex items-center gap-1 text-sm text-slate-600">
               {label}
               {typeof percentage === "number" &&
-                !isNaN(percentage) &&
+                !Number.isNaN(percentage) &&
                 Number.isFinite(percentage) &&
                 !isLoading && (
                   <span className="ml-1 rounded-xl bg-slate-100 px-2 py-1 text-xs">

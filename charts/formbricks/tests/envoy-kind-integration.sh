@@ -477,17 +477,17 @@ helm uninstall formbricks --namespace "$NAMESPACE" --wait --timeout 10m
 snapshot_external_crds >"${temp_dir}/crds-after-uninstall.tsv"
 diff -u "${temp_dir}/crds-before.tsv" "${temp_dir}/crds-after-uninstall.tsv"
 "${CHART_DIR}/scripts/preflight-envoy-crds.sh" --context "$context"
-test "$(kubectl_test -n shared-envoy get deployment/envoy-gateway -o jsonpath='{.metadata.uid}')" = "$shared_uid"
-test "$(kubectl_test -n shared-envoy get service/envoy-gateway -o jsonpath='{.metadata.uid}')" = "$shared_service_uid"
-test "$(kubectl_test -n shared-envoy get serviceaccount/envoy-gateway -o jsonpath='{.metadata.uid}')" = "$shared_sa_uid"
-test "$(kubectl_test get gatewayclass/shared-envoy -o jsonpath='{.metadata.uid}')" = "$class_uid"
-test "$(kubectl_test -n shared-envoy get envoyproxy/shared-proxy-config -o jsonpath='{.metadata.uid}')" = "$proxy_config_uid"
-test "$(kubectl_test -n shared-envoy get deployment/shared-redis -o jsonpath='{.metadata.uid}')" = "$shared_redis_uid"
-test "$(kubectl_test -n shared-envoy get service/shared-redis -o jsonpath='{.metadata.uid}')" = "$shared_redis_service_uid"
+[[ "$(kubectl_test -n shared-envoy get deployment/envoy-gateway -o jsonpath='{.metadata.uid}')" = "$shared_uid" ]]
+[[ "$(kubectl_test -n shared-envoy get service/envoy-gateway -o jsonpath='{.metadata.uid}')" = "$shared_service_uid" ]]
+[[ "$(kubectl_test -n shared-envoy get serviceaccount/envoy-gateway -o jsonpath='{.metadata.uid}')" = "$shared_sa_uid" ]]
+[[ "$(kubectl_test get gatewayclass/shared-envoy -o jsonpath='{.metadata.uid}')" = "$class_uid" ]]
+[[ "$(kubectl_test -n shared-envoy get envoyproxy/shared-proxy-config -o jsonpath='{.metadata.uid}')" = "$proxy_config_uid" ]]
+[[ "$(kubectl_test -n shared-envoy get deployment/shared-redis -o jsonpath='{.metadata.uid}')" = "$shared_redis_uid" ]]
+[[ "$(kubectl_test -n shared-envoy get service/shared-redis -o jsonpath='{.metadata.uid}')" = "$shared_redis_service_uid" ]]
 kubectl_test -n shared-envoy rollout status deployment/shared-redis --timeout=5m
-test "$(kubectl_test -n peer get gateway/peer-gateway -o jsonpath='{.metadata.uid}')" = "$peer_gateway_uid"
-test "$(kubectl_test -n peer get httproute/peer-route -o jsonpath='{.metadata.uid}')" = "$peer_route_uid"
-test "$(kubectl_test -n peer get service/peer-backend -o jsonpath='{.metadata.uid}')" = "$peer_service_uid"
+[[ "$(kubectl_test -n peer get gateway/peer-gateway -o jsonpath='{.metadata.uid}')" = "$peer_gateway_uid" ]]
+[[ "$(kubectl_test -n peer get httproute/peer-route -o jsonpath='{.metadata.uid}')" = "$peer_route_uid" ]]
+[[ "$(kubectl_test -n peer get service/peer-backend -o jsonpath='{.metadata.uid}')" = "$peer_service_uid" ]]
 wait_condition peer gateway peer-gateway Accepted
 wait_condition peer gateway peer-gateway Programmed
 wait_condition peer httproute peer-route Accepted

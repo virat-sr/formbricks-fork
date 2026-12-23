@@ -45,7 +45,7 @@ export const ruleIdOf = (code) => {
 };
 
 const isTracked = (file) =>
-  spawnSync("git", ["ls-files", "--error-unmatch", "--", file], { stdio: "ignore" }).status === 0;
+  spawnSync("git", ["ls-files", "--error-unmatch", "--", file], { stdio: "ignore", env: { PATH: process.env.PATH } }).status === 0;
 
 /**
  * The lines of `file` this commit changes, as oxlint sees them. Compared with HEAD's working tree,
@@ -57,6 +57,7 @@ function stagedLineRanges(file) {
   if (!isTracked(file)) return [[1, Number.POSITIVE_INFINITY]];
   const { stdout, stderr, status, error } = spawnSync("git", ["diff", "HEAD", "--unified=0", "--", file], {
     encoding: "utf8",
+    env: { PATH: process.env.PATH },
   });
   if (error || status !== 0) {
     throw new Error(`git diff HEAD failed for ${file}: ${error?.message ?? stderr}`);

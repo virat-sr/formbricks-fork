@@ -116,7 +116,7 @@ const MERGEABLE = /^(?:apps\/web|packages\/surveys)\/(?:locales\/[^/]+\.json|i18
 export const isMergeablePath = (path) => MERGEABLE.test(path);
 
 const git = (cwd, ...args) =>
-  execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  execFileSync("/usr/bin/git", args, { cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
 
 // `git ls-files -u -z` lists `<mode> <sha> <stage>\t<path>` once per stage that exists.
 const unmergedStages = (cwd) => {

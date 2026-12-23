@@ -551,17 +551,17 @@ const processNPSRatingFilter = (
   if (filterType.filterValue === "Is equal to") {
     filters.data![elementId] = {
       op: "equals",
-      value: parseInt(filterType.filterComboBoxValue as string),
+      value: Number.parseInt(filterType.filterComboBoxValue as string),
     };
   } else if (filterType.filterValue === "Is less than") {
     filters.data![elementId] = {
       op: "lessThan",
-      value: parseInt(filterType.filterComboBoxValue as string),
+      value: Number.parseInt(filterType.filterComboBoxValue as string),
     };
   } else if (filterType.filterValue === "Is more than") {
     filters.data![elementId] = {
       op: "greaterThan",
-      value: parseInt(filterType.filterComboBoxValue as string),
+      value: Number.parseInt(filterType.filterComboBoxValue as string),
     };
   } else if (filterType.filterValue === "Submitted") {
     filters.data![elementId] = { op: "submitted" };
@@ -570,7 +570,7 @@ const processNPSRatingFilter = (
   } else if (filterType.filterValue === "Includes either") {
     filters.data![elementId] = {
       op: "includesOne",
-      value: (filterType.filterComboBoxValue as string[]).map((value) => parseInt(value)),
+      value: (filterType.filterComboBoxValue as string[]).map((value) => Number.parseInt(value)),
     };
   }
 };
@@ -617,7 +617,7 @@ const processPictureSelectionFilter = (
 
   const selectedOptions = filterType.filterComboBoxValue
     .map((option) => {
-      const index = parseInt(option.split(" ")[1]);
+      const index = Number.parseInt(option.split(" ")[1]);
       return element?.choices[index - 1]?.id;
     })
     .filter(Boolean);

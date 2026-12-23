@@ -18,7 +18,7 @@ render --show-only templates/deployment.yaml >"$render_dir/web.yaml"
 render --show-only templates/hub-worker-deployment.yaml >"$render_dir/worker.yaml"
 render --show-only templates/taxonomy-policy-secret.yaml >"$render_dir/secret.yaml"
 for file in web worker; do
-  test "$(grep -c 'name: TAXONOMY_ORGANIZATION_POLICY_TOKEN$' "$render_dir/$file.yaml")" -eq 1
+  [[ "$(grep -c 'name: TAXONOMY_ORGANIZATION_POLICY_TOKEN$' "$render_dir/$file.yaml")" -eq 1 ]]
   grep -A5 'name: TAXONOMY_ORGANIZATION_POLICY_TOKEN$' "$render_dir/$file.yaml" | grep -q 'name: formbricks-taxonomy-policy$'
   grep -A5 'name: TAXONOMY_ORGANIZATION_POLICY_TOKEN$' "$render_dir/$file.yaml" | grep -q 'key: "TAXONOMY_ORGANIZATION_POLICY_TOKEN"$'
 done
@@ -31,10 +31,10 @@ expect_absent 'name: TAXONOMY_ORGANIZATION_POLICY_' "$render_dir/manual.yaml"
 printf 'Organization AI policy chart wiring passed.\n'
 
 render --set deployment.env.TAXONOMY_ORGANIZATION_POLICY_TOKEN=ignored-override --show-only templates/deployment.yaml >"$render_dir/override.yaml"
-test "$(grep -c 'name: TAXONOMY_ORGANIZATION_POLICY_TOKEN$' "$render_dir/override.yaml")" -eq 1
+[[ "$(grep -c 'name: TAXONOMY_ORGANIZATION_POLICY_TOKEN$' "$render_dir/override.yaml")" -eq 1 ]]
 expect_absent 'ignored-override' "$render_dir/override.yaml"
 render --set deployment.env.BASE_PATH=/feedback --show-only templates/hub-worker-deployment.yaml >"$render_dir/prefix.yaml"
 grep -A1 'name: TAXONOMY_ORGANIZATION_POLICY_URL$' "$render_dir/prefix.yaml" | grep -q 'value: "http://formbricks:3000/feedback/api/v1/hub/taxonomy-policy"'
 render --set hub.worker.env.TAXONOMY_ORGANIZATION_POLICY_URL=https://policy.example.com/custom --show-only templates/hub-worker-deployment.yaml >"$render_dir/url.yaml"
-test "$(grep -c 'name: TAXONOMY_ORGANIZATION_POLICY_URL$' "$render_dir/url.yaml")" -eq 1
+[[ "$(grep -c 'name: TAXONOMY_ORGANIZATION_POLICY_URL$' "$render_dir/url.yaml")" -eq 1 ]]
 grep -A1 'name: TAXONOMY_ORGANIZATION_POLICY_URL$' "$render_dir/url.yaml" | grep -q 'value: "https://policy.example.com/custom"'

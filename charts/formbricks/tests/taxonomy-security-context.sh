@@ -40,8 +40,8 @@ for line in \
   '              value: "/tmp/uv-cache"'; do
   expect_line "${default_render}" "${line}" 'default taxonomy hardening'
 done
-test "$(grep -c 'name: taxonomy-tmp$' <<<"${default_render}")" -eq 2
-test "$(grep -c 'mountPath: /tmp$' <<<"${default_render}")" -eq 1
+[[ "$(grep -c 'name: taxonomy-tmp$' <<<"${default_render}")" == 2 ]]
+[[ "$(grep -c 'mountPath: /tmp$' <<<"${default_render}")" == 1 ]]
 
 legacy_render="$(render --set taxonomy.image.tag=v0.1.0)"
 expect_line "${legacy_render}" '          image: "ghcr.io/formbricks/taxonomy:v0.1.0"' 'legacy image override'

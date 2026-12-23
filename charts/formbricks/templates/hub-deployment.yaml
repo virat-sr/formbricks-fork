@@ -54,12 +54,14 @@ spec:
       {{- end }}
       {{- if and (ne .Values.upgrade.mode "online") .Values.migration.enabled .Values.hub.migration.waitForFormbricksMigration.enabled }}
       serviceAccountName: {{ include "formbricks.hubMigrationWaitServiceAccountName" . }}
-      automountServiceAccountToken: true
+      automountServiceAccountToken: false
       {{- end }}
       initContainers:
         {{- if and (ne .Values.upgrade.mode "online") .Values.migration.enabled .Values.hub.migration.waitForFormbricksMigration.enabled }}
         - name: wait-for-formbricks-migration
           image: {{ include "formbricks.deploymentImage" . }}
+          securityContext:
+            automountServiceAccountToken: true
           imagePullPolicy: {{ .Values.deployment.image.pullPolicy }}
           command:
             - node

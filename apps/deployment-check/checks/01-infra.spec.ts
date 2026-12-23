@@ -12,6 +12,7 @@ test("app answers /health", async ({ api }) => {
       "check that the container is running and that the reverse proxy forwards to it"
     );
   }
+  expect(response.status, "/health").toBe(200);
 });
 
 test("database and cache are healthy", async ({ api }) => {
@@ -32,6 +33,7 @@ test("database and cache are healthy", async ({ api }) => {
       "fix the dependency above, then re-run"
     );
   }
+  expect(failing, "failing dependencies").toEqual([]);
 });
 
 test("public domain answers /health", async ({ api, config }) => {

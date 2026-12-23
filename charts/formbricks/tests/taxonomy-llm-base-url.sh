@@ -16,7 +16,7 @@ helm template taxonomy-explicit-url "${CHART_DIR}" \
   --show-only templates/taxonomy-deployment.yaml \
   >"${render_dir}/explicit.yaml"
 
-test "$(grep -c 'name: TAXONOMY_LLM_BASE_URL' "${render_dir}/explicit.yaml")" -eq 1
+[[ "$(grep -c 'name: TAXONOMY_LLM_BASE_URL' "${render_dir}/explicit.yaml")" == 1 ]]
 grep -A1 'name: TAXONOMY_LLM_BASE_URL' "${render_dir}/explicit.yaml" \
   | grep -q 'value: "https://llm.example.com/v1"'
 grep -A1 'name: TAXONOMY_MAX_RECORDS' "${render_dir}/explicit.yaml" | grep -q 'value: "10000"'
@@ -54,7 +54,7 @@ helm template taxonomy-explicit-over-bundled "${CHART_DIR}" \
   --show-only templates/taxonomy-deployment.yaml \
   >"${render_dir}/explicit-over-bundled.yaml"
 
-test "$(grep -c 'name: TAXONOMY_LLM_BASE_URL' "${render_dir}/explicit-over-bundled.yaml")" -eq 1
+[[ "$(grep -c 'name: TAXONOMY_LLM_BASE_URL' "${render_dir}/explicit-over-bundled.yaml")" == 1 ]]
 grep -A1 'name: TAXONOMY_LLM_BASE_URL' "${render_dir}/explicit-over-bundled.yaml" \
   | grep -q 'value: "https://llm.example.com/v1"'
 if grep -q 'router-service' "${render_dir}/explicit-over-bundled.yaml"; then

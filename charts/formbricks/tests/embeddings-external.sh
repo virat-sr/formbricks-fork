@@ -15,8 +15,8 @@ helm template bundled-embeddings "${CHART_DIR}" \
   --set hub.embeddings.background.enabled=true \
   >"${render_dir}/bundled.yaml"
 
-test "$(grep -c 'name: RUST_LOG' "${render_dir}/bundled.yaml")" -eq 2
-test "$(grep -A1 'name: RUST_LOG' "${render_dir}/bundled.yaml" | grep -Ec 'value: "?warn"?$')" -eq 2
+[[ $(grep -c 'name: RUST_LOG' "${render_dir}/bundled.yaml") -eq 2 ]]
+[[ $(grep -A1 'name: RUST_LOG' "${render_dir}/bundled.yaml" | grep -Ec 'value: "?warn"?$') -eq 2 ]]
 
 helm template bundled-embeddings-debug "${CHART_DIR}" \
   --set formbricks.webappUrl=https://qa.example.com \
@@ -37,7 +37,7 @@ helm template external-embeddings "${CHART_DIR}" \
   --set-string hub.embeddings.background.baseUrl=https://embeddings-worker.example.com/v1 \
   >"${render_dir}/external.yaml"
 
-test "$(grep -c 'name: EMBEDDING_BASE_URL' "${render_dir}/external.yaml")" -eq 2
+[[ $(grep -c 'name: EMBEDDING_BASE_URL' "${render_dir}/external.yaml") -eq 2 ]]
 grep -A1 'name: EMBEDDING_BASE_URL' "${render_dir}/external.yaml" \
   | grep -q 'value: "https://embeddings.example.com/v1"'
 grep -A1 'name: EMBEDDING_BASE_URL' "${render_dir}/external.yaml" \

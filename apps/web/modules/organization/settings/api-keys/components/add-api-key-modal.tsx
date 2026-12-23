@@ -228,7 +228,7 @@ export const AddApiKeyModal = ({
               <div className="space-y-2">
                 {/* Permission rows */}
                 {Object.keys(selectedPermissions).map((key) => {
-                  const permissionIndex = parseInt(key.split("-")[1]);
+                  const permissionIndex = Number.parseInt(key.split("-")[1]);
                   const permission = selectedPermissions[key];
                   return (
                     <div key={key} className="flex items-center gap-2">

@@ -109,7 +109,6 @@
   font-size: 14px;
   position: relative;
   tab-size: 1;
-  outline: 0;
   padding: 5px 10px 10px 10px;
   outline: none;
 }
@@ -190,7 +189,6 @@ pre::-webkit-scrollbar-thumb {
   vertical-align: middle;
   font-size: 14px;
   text-overflow: ellipsis;
-  width: 70px;
   overflow: hidden;
   height: 20px;
   text-align: left;

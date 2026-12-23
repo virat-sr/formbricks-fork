@@ -2925,7 +2925,7 @@ const validateConditions = (
               message: `Conditional Logic: Please select a date value in logic no: ${String(logicIndex + 1)} of question ${String(questionIndex + 1)}`,
               path: ["questions", questionIndex, "logic", logicIndex, "conditions"],
             });
-          } else if (isNaN(new Date(date).getTime())) {
+          } else if (Number.isNaN(new Date(date).getTime())) {
             issues.push({
               code: "custom",
               message: `Conditional Logic: Invalid date format for right operand in logic no: ${String(logicIndex + 1)} of question ${String(questionIndex + 1)}`,
@@ -3733,7 +3733,7 @@ const validateDateElementCondition = (condition: TSingleCondition, check: TCondi
 
       if (!date) {
         check.report(`Please select a date value in ${where}`);
-      } else if (isNaN(new Date(date).getTime())) {
+      } else if (Number.isNaN(new Date(date).getTime())) {
         check.report(`Invalid date format for right operand in ${where}`);
       }
       break;

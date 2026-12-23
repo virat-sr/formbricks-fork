@@ -208,6 +208,7 @@ deployment:
     requests:
       memory: 1Gi
       cpu: "1"
+      ephemeral-storage: 1Gi
 
   # Container security context for the web container. The image's `nextjs` user is UID 1001;
   # the kubelet needs a numeric UID to enforce runAsNonRoot.

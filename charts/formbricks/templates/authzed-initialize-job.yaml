@@ -59,6 +59,11 @@ spec:
           {{- end }}
           securityContext:
             {{- mergeOverwrite $securityContext (.Values.authzed.initialization.securityContext | default dict) | toYaml | nindent 12 }}
+          resources:
+            requests:
+              memory: 256Mi
+            limits:
+              memory: 512Mi
           command: ["sh", "-ec"]
           args:
             - |

@@ -523,7 +523,7 @@ function PersonSegmentFilter({
 
       if (isNumber.success) {
         setValueError("");
-        updateValueInLocalSurvey(resource.id, parseInt(value, 10));
+        updateValueInLocalSurvey(resource.id, Number.parseInt(value, 10));
       } else {
         setValueError(t("workspace.segments.value_must_be_a_number"));
         updateValueInLocalSurvey(resource.id, value);

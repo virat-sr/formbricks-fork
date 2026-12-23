@@ -89,7 +89,7 @@ jobs:
           set -euo pipefail
 
           archive="$(mktemp -d)/coderabbit-linux-x64.zip"
-          curl -fsSL --retry 3 --retry-delay 2 -o "$archive" \
+          curl -fsS --retry 3 --retry-delay 2 -o "$archive" \
             "https://cli.coderabbit.ai/releases/${CODERABBIT_VERSION}/coderabbit-linux-x64.zip"
 
           echo "${CODERABBIT_SHA256}  ${archive}" | sha256sum --check --strict -

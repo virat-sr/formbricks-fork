@@ -76,7 +76,7 @@ export const convertDatesInObject = <T>(obj: T, keysToIgnore?: Set<string>): T =
     if (
       (key === "createdAt" || key === "updatedAt") &&
       typeof obj[key] === "string" &&
-      !isNaN(Date.parse(obj[key]))
+      !Number.isNaN(Date.parse(obj[key]))
     ) {
       newObj[key] = new Date(obj[key]);
     } else if (typeof obj[key] === "object" && obj[key] !== null) {

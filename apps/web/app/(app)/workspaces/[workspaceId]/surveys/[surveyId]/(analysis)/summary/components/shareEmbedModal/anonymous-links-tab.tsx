@@ -165,7 +165,7 @@ export const AnonymousLinksTab = ({
 
     const value = Number(inputValue);
 
-    if (!isNaN(value)) {
+    if (!Number.isNaN(value)) {
       setNumberOfLinks(value);
     }
   };

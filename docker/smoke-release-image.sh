@@ -8,7 +8,7 @@ platform="${4:-linux/amd64}"
 prefix="fb-image-smoke-$$"
 cleanup() {
   result=$?
-  if [ "$result" -ne 0 ]; then docker logs --tail 100 "$prefix-web" 2>/dev/null || true; fi
+  if [[ "$result" -ne 0 ]]; then docker logs --tail 100 "$prefix-web" 2>/dev/null || true; fi
   docker rm -fv "$prefix-web" "$prefix-pg" "$prefix-redis" >/dev/null 2>&1 || true
   docker network rm "$prefix" >/dev/null 2>&1 || true
   exit "$result"
@@ -32,7 +32,7 @@ docker run -d --name "$prefix-redis" --network "$prefix" --network-alias redis \
   valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91 >/dev/null
 for attempt in $(seq 1 60); do
   if docker exec "$prefix-pg" pg_isready -U test -d formbricks >/dev/null 2>&1; then break; fi
-  if [ "$attempt" -eq 60 ]; then echo "Database did not start" >&2; exit 1; fi
+  if [[ "$attempt" -eq 60 ]]; then echo "Database did not start" >&2; exit 1; fi
   sleep 1
 done
 key=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
@@ -50,7 +50,7 @@ docker run -d --name "$prefix-web" --platform "$platform" --network "$prefix" -p
   -e AUTHZED_CONSISTENCY=fully_consistent "$image" >/dev/null
 for attempt in $(seq 1 180); do
   if curl --fail --silent --max-time 5 "$origin/health" >/dev/null; then break; fi
-  if [ "$(docker inspect --format '{{.State.Running}}' "$prefix-web")" != true ] || [ "$attempt" -eq 180 ]; then
+  if [[ "$(docker inspect --format '{{.State.Running}}' "$prefix-web")" != true ]] || [[ "$attempt" -eq 180 ]]; then
     echo "Image failed to start" >&2
     exit 1
   fi

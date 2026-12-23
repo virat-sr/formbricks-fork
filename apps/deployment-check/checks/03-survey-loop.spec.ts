@@ -39,6 +39,7 @@ test("the response is readable through the API", async ({ api }) => {
   const { workspaceId } = readState();
   const deadline = Date.now() + POLL_FOR_MS;
   let lastStatus = 0;
+  let found = false;
 
   while (Date.now() < deadline) {
     const response = await api.get(
@@ -47,13 +48,19 @@ test("the response is readable through the API", async ({ api }) => {
     lastStatus = response.status;
     const rows = (response.json as { data?: unknown[] } | undefined)?.data ?? [];
 
-    if (rows.some((row) => JSON.stringify(row).includes(PHRASE))) return;
+    if (rows.some((row) => JSON.stringify(row).includes(PHRASE))) {
+      found = true;
+      break;
+    }
     await new Promise((resolve) => setTimeout(resolve, 1_000));
   }
 
-  throw new CheckFailure(
-    "Response pipeline",
-    `the submitted answer did not appear in GET /api/v3/responses within ${POLL_FOR_MS / 1000}s (last HTTP ${lastStatus})`,
-    "check the app logs for the POST to /api/v1/client/<workspaceId>/responses and that the database accepts writes"
-  );
+  if (!found) {
+    throw new CheckFailure(
+      "Response pipeline",
+      `the submitted answer did not appear in GET /api/v3/responses within ${POLL_FOR_MS / 1000}s (last HTTP ${lastStatus})`,
+      "check the app logs for the POST to /api/v1/client/<workspaceId>/responses and that the database accepts writes"
+    );
+  }
+  expect(found, "the submitted answer in GET /api/v3/responses").toBe(true);
 });

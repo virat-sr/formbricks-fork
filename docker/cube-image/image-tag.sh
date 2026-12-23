@@ -15,7 +15,7 @@ fail() {
 }
 
 read_image_file() {
-  if [ -n "$rev" ]; then
+  if [[ -n "$rev" ]]; then
     # "./" resolves the path against -C, so this works from any working directory.
     git -C "$script_dir" show "$rev:./$1" 2>/dev/null
   else
@@ -24,7 +24,7 @@ read_image_file() {
 }
 
 if ! package_json="$(read_image_file package.json)" || ! revision="$(read_image_file REVISION)"; then
-  [ -n "$rev" ] && exit 0
+  [[ -n "$rev" ]] && exit 0
   fail "package.json and REVISION must exist in $script_dir"
 fi
 
@@ -34,7 +34,7 @@ revision="$(tr -d '[:space:]' <<<"$revision")"
 
 [[ "$server_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
   fail "@cubejs-backend/server must be pinned to an exact version, got \"$server_version\""
-[ "$driver_version" = "$server_version" ] ||
+[[ "$driver_version" = "$server_version" ]] ||
   fail "@cubejs-backend/postgres-driver ($driver_version) must match @cubejs-backend/server ($server_version)"
 [[ "$revision" =~ ^[1-9][0-9]*$ ]] || fail "REVISION must be a positive integer, got \"$revision\""
 

@@ -47,11 +47,11 @@ project() {
   started_at=${SECONDS}
   status=0
   run_authzed_cli /tmp/authzed-backfill.json pnpm authzed:backfill --apply || status=$?
-  if [ "${status}" -eq 0 ]; then
+  if [[ "${status}" -eq 0 ]]; then
     run_authzed_cli /tmp/authzed-survey-backfill.json \
       pnpm authzed:backfill --scope=survey --apply --mark-ready || status=$?
   fi
-  if [ "${status}" -eq 0 ]; then
+  if [[ "${status}" -eq 0 ]]; then
     run_authzed_cli /tmp/authzed-outbox-drain.json pnpm authzed:outbox drain || status=$?
   fi
 
@@ -60,7 +60,7 @@ project() {
   jq -c '{status, code, counters, truncated, readiness}' /tmp/authzed-survey-backfill.json 2>/dev/null || true
   jq -c '{status, delivered, remaining, deadLettered}' /tmp/authzed-outbox-drain.json 2>/dev/null || true
   echo "AuthZed projection took $((SECONDS - started_at))s"
-  if [ "${status}" -ne 0 ]; then
+  if [[ "${status}" -ne 0 ]]; then
     echo "::error::AuthZed backfill or outbox drain did not converge (exit ${status}). See the results above."
     exit "${status}"
   fi
@@ -70,7 +70,7 @@ project() {
   database_url="$(sed -n 's/^DATABASE_URL=//p' .env | tail -n 1 | tr -d "'\"")"
   ready="$(psql "${database_url%%\?*}" -tAc \
     "SELECT \"readyAt\" IS NOT NULL FROM \"AuthzedProjectionScopeState\" WHERE scope = 'survey'")"
-  if [ "${ready}" != "t" ]; then
+  if [[ "${ready}" != "t" ]]; then
     echo "::error::The survey readiness marker is not set after --mark-ready (got '${ready}')."
     exit 1
   fi
@@ -98,7 +98,7 @@ start() {
       echo "AuthZed CI outbox worker exited before becoming ready"
       exit 1
     fi
-    if [ -f "${heartbeat_path}" ]; then
+    if [[ -f "${heartbeat_path}" ]]; then
       exit 0
     fi
     sleep 0.1
@@ -113,7 +113,7 @@ verify() {
   worker_pid="${AUTHZED_CI_OUTBOX_PID:-}"
   heartbeat_path="${AUTHZED_CI_OUTBOX_HEARTBEAT_PATH:-}"
 
-  if [ -z "${worker_pid}" ] || ! kill -0 "${worker_pid}" 2>/dev/null; then
+  if [[ -z "${worker_pid}" ]] || ! kill -0 "${worker_pid}" 2>/dev/null; then
     echo "AuthZed CI outbox worker is not running"
     status=1
   else
@@ -125,20 +125,20 @@ verify() {
     fi
   fi
 
-  if [ -z "${heartbeat_path}" ] || [ ! -f "${heartbeat_path}" ]; then
+  if [[ -z "${heartbeat_path}" ]] || [[ ! -f "${heartbeat_path}" ]]; then
     echo "AuthZed CI outbox worker heartbeat is missing"
     status=1
   else
     heartbeat_age="$(( $(date +%s) - $(stat -c %Y "${heartbeat_path}") ))"
     # The worker emits a heartbeat every 100 ms. Allow 100 missed heartbeats so a loaded
     # runner is not mistaken for a dead worker while still catching a stalled loop.
-    if [ "${heartbeat_age}" -gt 10 ]; then
+    if [[ "${heartbeat_age}" -gt 10 ]]; then
       echo "AuthZed CI outbox worker heartbeat is stale"
       status=1
     fi
   fi
 
-  if [ -n "${worker_pid}" ]; then
+  if [[ -n "${worker_pid}" ]]; then
     kill "${worker_pid}" 2>/dev/null || true
   fi
 

@@ -88,6 +88,7 @@ if [[ "$*" == *install-deps* && ! -e "$FIXTURE/apt-failed" ]]; then touch "$FIXT
     "sudo pkill -TERM -f -- (^|[ /])apt-get( |$)",
     "wait for the dpkg locks in /var/lib/dpkg",
     "sudo dpkg --configure -a",
+    "sudo apt-get update -o APT::Update::Error-Mode=any",
     "exec playwright install-deps chromium",
     "exec playwright install chromium",
   ]);

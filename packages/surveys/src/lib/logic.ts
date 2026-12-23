@@ -150,7 +150,7 @@ const getNumberAnswerValue = (responseValue: TResponseData[string] | undefined) 
   if (typeof responseValue === "string" && responseValue.trim() === "") return undefined;
 
   const numberValue = typeof responseValue === "number" ? responseValue : Number(responseValue);
-  return isNaN(numberValue) ? undefined : numberValue;
+  return Number.isNaN(numberValue) ? undefined : numberValue;
 };
 
 /** A choice answer as option ids: a label without an option reads as "other" when it is on. */

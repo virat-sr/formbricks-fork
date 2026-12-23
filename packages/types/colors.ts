@@ -34,9 +34,9 @@ export const hexToRGBA = (hex: string | undefined, opacity: number): string | un
   const fullHex = normalizeHex(hex);
   if (!fullHex) return "";
 
-  const r = parseInt(fullHex.slice(1, 3), 16);
-  const g = parseInt(fullHex.slice(3, 5), 16);
-  const b = parseInt(fullHex.slice(5, 7), 16);
+  const r = Number.parseInt(fullHex.slice(1, 3), 16);
+  const g = Number.parseInt(fullHex.slice(3, 5), 16);
+  const b = Number.parseInt(fullHex.slice(5, 7), 16);
 
   return `rgba(${r.toString()}, ${g.toString()}, ${b.toString()}, ${opacity.toString()})`;
 };
@@ -68,9 +68,9 @@ export const isLight = (color: string): boolean => {
     throw new Error("Invalid color");
   }
 
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
+  const r = Number.parseInt(hex.slice(1, 3), 16);
+  const g = Number.parseInt(hex.slice(3, 5), 16);
+  const b = Number.parseInt(hex.slice(5, 7), 16);
 
   return r * 0.299 + g * 0.587 + b * 0.114 > 128;
 };
