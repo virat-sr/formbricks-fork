@@ -109,7 +109,12 @@ spec:
             failureThreshold: 5
           {{- with .Values.redis.master.resources }}
           resources:
-            {{- toYaml . | nindent 12 }}
+            {{- if .Values.redis.master.persistence.enabled }}
+            {{- $res := merge . (dict "requests" (dict "storage" (printf "\"%s\"" .Values.redis.master.persistence.size))) }}
+            {{- else }}
+            {{- $res := . }}
+            {{- end }}
+            {{- toYaml $res | nindent 12 }}
           {{- end }}
           volumeMounts:
             - name: redis-config
