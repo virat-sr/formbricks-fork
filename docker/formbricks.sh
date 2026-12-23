@@ -620,7 +620,7 @@ prepare_rustfs_credentials() {
   rustfs_admin_password=$(openssl rand -base64 20)
   rustfs_service_user="formbricks-service-$(openssl rand -hex 4)"
   rustfs_service_password=$(openssl rand -base64 20)
-  if [ -z "$rustfs_admin_password" ] || [ -z "$rustfs_service_password" ]; then
+  if [[ -z "$rustfs_admin_password" ]] || [[ -z "$rustfs_service_password" ]]; then
     echo "❌ Could not generate the RustFS credentials with openssl." >&2
     return 1
   fi
@@ -651,7 +651,7 @@ write_install_secrets() {
   auth_secret=${existing_auth_secret:-$(openssl rand -hex 32)}
   encryption_key=${existing_encryption_key:-$(openssl rand -hex 32)}
   cron_secret=${existing_cron_secret:-$(openssl rand -hex 32)}
-  if [ -z "$auth_secret" ] || [ -z "$encryption_key" ] || [ -z "$cron_secret" ]; then
+  if [[ -z "$auth_secret" ]] || [[ -z "$encryption_key" ]] || [[ -z "$cron_secret" ]]; then
     echo "❌ Could not generate the app's secrets with openssl."
     return 1
   fi
@@ -680,13 +680,13 @@ write_install_secrets() {
   fi
   report_install_secret "CRON_SECRET" "$existing_cron_secret"
 
-  if [ -f "$env_file" ]; then
+  if [[ -f "$env_file" ]]; then
     env_file_existed="y"
   fi
   write_generated_env_file "$env_file" "$postgres_password" || return 1
-  if [ "$env_file_existed" = "y" ]; then
+  if [[ "$env_file_existed" = "y" ]]; then
     echo "🚗 Kept the existing PostgreSQL, Hub, Cube, and AuthZed secrets in .env and generated any that were missing."
-  elif [ -n "$postgres_password" ]; then
+  elif [[ -n "$postgres_password" ]]; then
     echo "🚗 Kept the existing PostgreSQL password and generated Hub, Cube, and AuthZed secrets in .env."
   else
     echo "🚗 Generated PostgreSQL, Hub, Cube, and AuthZed secrets in .env successfully!"
@@ -714,7 +714,7 @@ report_install_secret() {
   local key="$1"
   local existing_value="$2"
 
-  if [ -n "$existing_value" ]; then
+  if [[ -n "$existing_value" ]]; then
     echo "🚗 Kept the existing $key."
   else
     echo "🚗 $key updated successfully!"
