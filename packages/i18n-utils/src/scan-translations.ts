@@ -383,7 +383,10 @@ export function checkIncompleteTranslations(
     }
 
     if (missingKeys.length > 0) {
-      incompleteTranslations.set(locale, missingKeys.sort((a, b) => a.localeCompare(b)));
+      incompleteTranslations.set(
+        locale,
+        missingKeys.sort((a, b) => a.localeCompare(b))
+      );
     }
   }
 
