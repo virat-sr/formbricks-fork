@@ -310,7 +310,7 @@ export const QuotaModal = ({
                         className="w-32 bg-white"
                         onChange={(e) => {
                           const value = e.target.value;
-                          field.onChange(value === "" ? 1 : parseInt(value, 10));
+                          field.onChange(value === "" ? 1 : Number.parseInt(value, 10));
                         }}
                       />
                     </FormControl>
