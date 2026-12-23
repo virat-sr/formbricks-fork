@@ -96,7 +96,7 @@ export const getIndex = (id: string, isChoice: boolean) => {
 
   const parts = id.split("-");
   if (parts.length > 1) {
-    return parseInt(parts[1], 10);
+    return Number.parseInt(parts[1], 10);
   }
   return null;
 };
