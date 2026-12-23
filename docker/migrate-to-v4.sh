@@ -57,7 +57,7 @@ cleanup_sensitive_output() {
     print_warning "⚠️  SECURITY NOTICE: Sensitive credentials were displayed above."
     print_info "Please copy and securely save these credentials before proceeding."
     echo ""
-    if [ -t 0 ] && [ -t 1 ]; then
+    if [[ -t 0 ]] && [[ -t 1 ]]; then
         echo -n "After you have safely saved the credentials, press Enter to clear the terminal and command history: "
         read -r
         # Clear the terminal screen and scrollback buffer (best effort across terminals)
