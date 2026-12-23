@@ -50,6 +50,7 @@ const redocly = (args, opts = {}) =>
       })
     : execFileSync("npx", ["-y", REDOCLY_NPX_FALLBACK, ...args], {
         stdio: ["ignore", "pipe", "inherit"],
+        env: { ...process.env, PATH: dirname(process.execPath) },
         ...opts,
       });
 
