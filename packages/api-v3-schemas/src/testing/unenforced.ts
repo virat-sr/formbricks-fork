@@ -21,7 +21,8 @@ export type TUnenforcedKeyword =
   | "maxProperties"
   | "conditional"
   | "requiredAtRuntime"
-  | "format";
+  | "format"
+  | "pattern";
 
 export type TUnenforced = {
   /** The component the constraint is published on, as it appears under `components.schemas`. */
