@@ -106,24 +106,24 @@ render_cube user-only-override --set cube.env.CUBEJS_DB_USER=cube_reader
 assert_no_duplicate_env user-only-override
 [ "$(env_value CUBEJS_DB_USER "${temp_dir}/user-only-override.yaml")" = cube_reader ] ||
   fail "user-only-override: cube.env.CUBEJS_DB_USER must win."
-[ "$(env_count CUBEJS_DB_PASS "${temp_dir}/user-only-override.yaml")" = 0 ] ||
+[[ "$(env_count CUBEJS_DB_PASS "${temp_dir}/user-only-override.yaml")" = 0 ]] ||
   fail "user-only-override: the bundled password must not be paired with another user."
 
 render_cube port-override --set-string cube.env.CUBEJS_DB_PORT=6543
 assert_no_duplicate_env port-override
-[ "$(env_value CUBEJS_DB_PORT "${temp_dir}/port-override.yaml")" = 6543 ] ||
+[[ "$(env_value CUBEJS_DB_PORT "${temp_dir}/port-override.yaml")" = 6543 ]] ||
   fail "port-override: cube.env.CUBEJS_DB_PORT must win."
-[ "$(env_count CUBEJS_DB_PASS "${temp_dir}/port-override.yaml")" = 1 ] ||
+[[ "$(env_count CUBEJS_DB_PASS "${temp_dir}/port-override.yaml")" = 1 ]] ||
   fail "port-override: the bundled credentials must still render."
 
 # 4. Another host never receives the bundled credentials.
 render_cube host-override --set cube.env.CUBEJS_DB_HOST=analytics-db.example.com
 assert_no_duplicate_env host-override
-[ "$(env_value CUBEJS_DB_HOST "${temp_dir}/host-override.yaml")" = analytics-db.example.com ] ||
+[[ "$(env_value CUBEJS_DB_HOST "${temp_dir}/host-override.yaml")" = analytics-db.example.com ]] ||
   fail "host-override: cube.env.CUBEJS_DB_HOST must win."
-[ "$(env_count CUBEJS_DB_PASS "${temp_dir}/host-override.yaml")" = 0 ] ||
+[[ "$(env_count CUBEJS_DB_PASS "${temp_dir}/host-override.yaml")" = 0 ]] ||
   fail "host-override: the bundled password must not be sent to another host."
-[ "$(env_count CUBEJS_DB_USER "${temp_dir}/host-override.yaml")" = 0 ] ||
+[[ "$(env_count CUBEJS_DB_USER "${temp_dir}/host-override.yaml")" = 0 ]] ||
   fail "host-override: the bundled user must not be sent to another host."
 
 # 5. External PostgreSQL: the chart has no host to guess, so it renders none of them.
@@ -134,7 +134,7 @@ external_args=(
 )
 render_cube external "${external_args[@]}"
 for variable in "${DB_VARIABLES[@]}"; do
-  [ "$(env_count "${variable}" "${temp_dir}/external.yaml")" = 0 ] ||
+  [[ "$(env_count "${variable}" "${temp_dir}/external.yaml")" = 0 ]] ||
     fail "external: ${variable} must not be rendered for an external database."
 done
 
@@ -142,7 +142,7 @@ render_cube external-configured "${external_args[@]}" \
   --set cube.env.CUBEJS_DB_HOST=db.example.com \
   --set cube.env.CUBEJS_DB_USER=app
 assert_no_duplicate_env external-configured
-[ "$(env_value CUBEJS_DB_HOST "${temp_dir}/external-configured.yaml")" = db.example.com ] ||
+[[ "$(env_value CUBEJS_DB_HOST "${temp_dir}/external-configured.yaml")" = db.example.com ]] ||
   fail "external-configured: cube.env.CUBEJS_DB_HOST must render."
 
 printf '%s\n' "Cube database contracts are valid."
