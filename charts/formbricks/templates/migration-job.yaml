@@ -42,6 +42,7 @@ spec:
       {{- if .Values.rbac.serviceAccount.enabled }}
       serviceAccountName: {{ .Values.rbac.serviceAccount.name | default (include "formbricks.name" .) }}
       {{- end }}
+      automountServiceAccountToken: false
       {{- if .Values.deployment.securityContext }}
       securityContext:
         {{- toYaml .Values.deployment.securityContext | nindent 8 }}
