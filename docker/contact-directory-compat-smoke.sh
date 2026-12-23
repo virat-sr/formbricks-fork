@@ -18,7 +18,7 @@ fixtures="$(dirname "${BASH_SOURCE[0]}")/fixtures"
 prefix="fb-directory-compat-$$"
 cleanup() {
   result=$?
-  if [ "$result" -ne 0 ]; then docker logs --tail 100 "$prefix-old" 2>/dev/null || true; fi
+  if [[ "$result" -ne 0 ]]; then docker logs --tail 100 "$prefix-old" 2>/dev/null || true; fi
   docker rm -fv "$prefix-old" "$prefix-pg" "$prefix-redis" >/dev/null 2>&1 || true
   docker network rm "$prefix" >/dev/null 2>&1 || true
   # The persistent Blacksmith runner keeps pulled images, like the PR image the workflow removes.
@@ -40,7 +40,7 @@ docker run -d --name "$prefix-redis" --network "$prefix" --network-alias redis \
   valkey/valkey@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd >/dev/null
 for attempt in $(seq 1 60); do
   if docker exec "$prefix-pg" pg_isready -U test -d formbricks >/dev/null 2>&1; then break; fi
-  if [ "$attempt" -eq 60 ]; then echo "Database did not start" >&2; exit 1; fi
+  if [[ "$attempt" -eq 60 ]]; then echo "Database did not start" >&2; exit 1; fi
   sleep 1
 done
 
@@ -59,7 +59,7 @@ origin="http://127.0.0.1:$(docker port "$prefix-old" 3000/tcp | sed 's/.*://')"
 echo "Starting 6.2 on an empty database"
 for attempt in $(seq 1 180); do
   if curl --fail --silent --max-time 5 "$origin/health" >/dev/null; then break; fi
-  if [ "$(docker inspect --format '{{.State.Running}}' "$prefix-old")" != true ] || [ "$attempt" -eq 180 ]; then
+  if [[ "$(docker inspect --format '{{.State.Running}}' "$prefix-old")" != true ]] || [[ "$attempt" -eq 180 ]]; then
     echo "The 6.2 image failed to start" >&2
     exit 1
   fi
@@ -70,7 +70,7 @@ psql < "$fixtures/contact-directory-compat.sql"
 echo "Running the PR image's migrations while 6.2 keeps running"
 docker run --rm --network "$prefix" -e DATABASE_URL="$database_url" --entrypoint node "$pr_image" \
   packages/database/dist/scripts/apply-migrations.js
-if [ "${DROP_DIRECTORY_TRIGGER:-}" = 1 ]; then
+if [[ "${DROP_DIRECTORY_TRIGGER:-}" = 1 ]]; then
   echo "DROP_DIRECTORY_TRIGGER=1: dropping the directory trigger, so the check below must fail"
   psql -c 'DROP TRIGGER contact_directory_from_workspace ON "Contact";
     DROP TRIGGER contact_directory_from_workspace ON "ContactAttributeKey";
