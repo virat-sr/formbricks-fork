@@ -219,16 +219,16 @@ bootstrap_env_value() {
 # as that role, on its database, and keeps `postgres` only as the fallback for a server a Bitnami image
 # initialised.
 default_bootstrap="$(render_bootstrap authzed-bootstrap-default)"
-[ "$(bootstrap_env_value "${default_bootstrap}" PGUSER)" = formbricks ] || {
+[[ "$(bootstrap_env_value "${default_bootstrap}" PGUSER)" = formbricks ]] || {
   printf '%s\n' "Bootstrap must connect as the bundled PostgreSQL user by default." >&2
   exit 1
 }
-[ "$(bootstrap_env_value "${default_bootstrap}" ADMIN_DATABASE_NAME)" = formbricks ] || {
+[[ "$(bootstrap_env_value "${default_bootstrap}" ADMIN_DATABASE_NAME)" = formbricks ]] || {
   printf '%s\n' "Bootstrap must attach to the bundled PostgreSQL database by default." >&2
   exit 1
 }
 grep --quiet --fixed-strings 'key: POSTGRES_USER_PASSWORD' <<<"${default_bootstrap}"
-[ "$(bootstrap_env_value "${default_bootstrap}" FALLBACK_PGUSER)" = postgres ] || {
+[[ "$(bootstrap_env_value "${default_bootstrap}" FALLBACK_PGUSER)" = postgres ]] || {
   printf '%s\n' "Bootstrap must keep the postgres superuser as the default fallback." >&2
   exit 1
 }
@@ -237,7 +237,7 @@ grep --quiet --fixed-strings 'key: POSTGRES_USER_PASSWORD' <<<"${default_bootstr
 # and without that role there is nothing to fall back to.
 no_superuser_bootstrap="$(render_bootstrap authzed-bootstrap-no-superuser \
   --set postgresql.auth.enablePostgresUser=false)"
-[ "$(bootstrap_env_value "${no_superuser_bootstrap}" PGUSER)" = formbricks ] || {
+[[ "$(bootstrap_env_value "${no_superuser_bootstrap}" PGUSER)" = formbricks ]] || {
   printf '%s\n' "Bootstrap must connect as the bundled user when enablePostgresUser=false." >&2
   exit 1
 }
@@ -259,16 +259,16 @@ grep --quiet 'adminUsername' <<<"${bootstrap_refusal}"
 legacy_default_bootstrap="$(render_bootstrap authzed-bootstrap-legacy-default \
   --set authzed.bundledPostgresqlBootstrap.adminUsername=postgres \
   --set authzed.bundledPostgresqlBootstrap.adminDatabase=postgres)"
-[ "$(bootstrap_env_value "${legacy_default_bootstrap}" PGUSER)" = postgres ] || {
+[[ "$(bootstrap_env_value "${legacy_default_bootstrap}" PGUSER)" = postgres ]] || {
   printf '%s\n' "An explicit adminUsername=postgres must still connect as postgres first." >&2
   exit 1
 }
-[ "$(bootstrap_env_value "${legacy_default_bootstrap}" ADMIN_DATABASE_NAME)" = postgres ] || {
+[[ "$(bootstrap_env_value "${legacy_default_bootstrap}" ADMIN_DATABASE_NAME)" = postgres ]] || {
   printf '%s\n' "An explicit adminDatabase=postgres must be kept." >&2
   exit 1
 }
 grep --quiet --fixed-strings 'key: POSTGRES_ADMIN_PASSWORD' <<<"${legacy_default_bootstrap}"
-[ "$(bootstrap_env_value "${legacy_default_bootstrap}" FALLBACK_PGUSER)" = formbricks ] || {
+[[ "$(bootstrap_env_value "${legacy_default_bootstrap}" FALLBACK_PGUSER)" = formbricks ]] || {
   printf '%s\n' "An explicit adminUsername=postgres on the bundled Secret must fall back to the bundled user." >&2
   exit 1
 }
