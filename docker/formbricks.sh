@@ -785,8 +785,8 @@ write_generated_env_file() (
   cubejs_api_secret=${cubejs_api_secret:-$(openssl rand -hex 32)}
   authzed_token=${authzed_token:-$(openssl rand -hex 32)}
   authzed_database_password=${authzed_database_password:-$(openssl rand -hex 32)}
-  if [ -z "$postgres_password" ] || [ -z "$hub_api_key" ] || [ -z "$cubejs_api_secret" ] ||
-    [ -z "$authzed_token" ] || [ -z "$authzed_database_password" ]; then
+  if [[ -z "$postgres_password" ]] || [[ -z "$hub_api_key" ]] || [[ -z "$cubejs_api_secret" ]] ||
+    [[ -z "$authzed_token" ]] || [[ -z "$authzed_database_password" ]]; then
     echo "❌ Could not generate the .env secrets with openssl." >&2
     exit 1
   fi
@@ -798,7 +798,7 @@ write_generated_env_file() (
 
   # A Hub key or Cube secret the file already holds stays, like the AuthZed ones below: the Hub's callers and Cube's
   # tokens are bound to it (ENG-7615). Only an empty one is replaced.
-  if [ -f "$env_file" ]; then
+  if [[ -f "$env_file" ]]; then
     awk '
       /^[[:space:]]*(export[[:space:]]+)?(POSTGRES_PASSWORD|POSTGRES_PASSWORD_URL_ENCODED|CUBEJS_JWT_ISSUER|CUBEJS_JWT_AUDIENCE)[[:space:]]*=/ { next }
       /^[[:space:]]*(export[[:space:]]+)?(HUB_API_KEY|CUBEJS_API_SECRET)[[:space:]]*=[[:space:]]*(""|\047\047)?[[:space:]]*(#.*)?$/ { next }
@@ -1129,7 +1129,7 @@ install_formbricks() {
   echo "📁 Created Formbricks Quickstart directory at ./formbricks."
 
   existing_postgres_password=""
-  if [ -f ".env" ] || [ -f "docker-compose.yml" ]; then
+  if [[ -f ".env" ]] || [[ -f "docker-compose.yml" ]]; then
     if ! existing_postgres_password=$(read_existing_postgres_password ".env" "docker-compose.yml"); then
       echo "Set POSTGRES_PASSWORD in .env manually, then rerun this script."
       exit 1
@@ -3091,7 +3091,7 @@ update_formbricks() {
   refresh_bundled_cube_files || true
   # The bundled RustFS bootstrap re-applies the bucket policy on every start, so rewriting it here carries a
   # permission this release added to the policy of an installation that already has one.
-  if [ -f rustfs-init.sh ]; then
+  if [[ -f rustfs-init.sh ]]; then
     write_rustfs_init_script rustfs-init.sh
   fi
   if ! sudo docker compose up -d --wait postgres; then
