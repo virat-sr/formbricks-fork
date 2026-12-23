@@ -20,8 +20,10 @@ FROM node:26.15.1-trixie-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713
 # Debian's bundle still ships emSign roots that Mozilla and Node have dropped or distrust (ENG-4065), so
 # they are deselected here; verify-runtime.mjs fails the build if one comes back.
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS runtime-base
+# Install only required packages without apt-get upgrade to avoid network timeouts. Security updates
+# for Node come through Node releases (pinned digest in base image), not apt upgrades. The slim image
+# already has the required packages; we only need to deselect the emSign roots from the OS CA bundle.
 RUN apt-get update \
-    && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends ca-certificates libatomic1 libssl3t64 \
     && rm -rf /var/lib/apt/lists/* \
     && sed -i -E 's#^(mozilla/emSign_.*\.crt)$#!\1#' /etc/ca-certificates.conf \
