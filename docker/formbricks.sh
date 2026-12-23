@@ -29,7 +29,7 @@ write_rustfs_init_script() {
   # A template that is the target itself (formbricks.sh kept inside formbricks/) is the bootstrap installed by the
   # previous release, not a template: write the embedded one instead. Copying it onto itself would also fail, and
   # under set -e that would end an update after the stack is stopped.
-  if [ -n "$template_path" ] && [ -f "$template_path" ] && [ ! "$template_path" -ef "$target_path" ]; then
+  if [[ -n "$template_path" ]] && [[ -f "$template_path" ]] && [[ ! "$template_path" -ef "$target_path" ]]; then
     cp "$template_path" "$target_path"
     chmod 755 "$target_path"
     return
@@ -184,7 +184,7 @@ detect_docker_apt_repository() {
   local os_release_file="${1:-/etc/os-release}"
   local distro codename
 
-  [ -r "$os_release_file" ] || return 1
+  [[ -r "$os_release_file" ]] || return 1
   distro=$(. "$os_release_file" && printf '%s' "${ID:-}") || return 1
 
   case "$distro" in
@@ -445,7 +445,7 @@ render_existing_compose() {
   local env_file="${2:-}"
   local compose_args=(-f "$compose_file")
 
-  if [ -n "$env_file" ]; then
+  if [[ -n "$env_file" ]]; then
     compose_args=(--env-file "$env_file" "${compose_args[@]}")
   fi
 
@@ -499,8 +499,8 @@ read_existing_postgres_password() {
   local compose_file="${2:-docker-compose.yml}"
   local existing_password
 
-  if [ -f "$env_file" ]; then
-    if [ ! -f "$compose_file" ]; then
+  if [[ -f "$env_file" ]]; then
+    if [[ ! -f "$compose_file" ]]; then
       echo "❌ Could not safely resolve the existing PostgreSQL password. Refusing to rewrite $env_file." >&2
       return 1
     fi
