@@ -50,7 +50,7 @@ render_operator() {
 
 # Positive baseline: the defaults must emit all six objects, without a name override in the test.
 render_operator >"${temp_dir}/operator.yaml"
-test "$(grep -c '^kind:' "${temp_dir}/operator.yaml")" -eq 6
+[[ "$(grep -c '^kind:' "${temp_dir}/operator.yaml")" == 6 ]]
 kubectl --context "kind-${CLUSTER_NAME}" create --dry-run=server --validate=strict \
   -f "${temp_dir}/operator.yaml"
 
