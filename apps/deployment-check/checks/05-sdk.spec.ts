@@ -1,5 +1,5 @@
 import { CheckFailure } from "../src/diagnostics.ts";
-import { tierTest, expect } from "../src/fixtures.ts";
+import { expect, tierTest } from "../src/fixtures.ts";
 import { readState } from "../src/run-state.ts";
 import { describeSdkBundleProblem } from "../src/sdk.ts";
 
@@ -12,26 +12,19 @@ test("SDK environment endpoint answers", async ({ api }) => {
     origin: "publicUrl",
   });
 
-  expect(response.status).toBe(200);
-
   const data = (response.json as { data?: unknown } | undefined)?.data;
-  expect(data, "SDK environment response data").toBeDefined();
-  expect(data, "SDK environment response data").not.toBeNull();
-  expect(data, "SDK environment response data").toBeInstanceOf(Object);
-
-  if (typeof data !== "object") {
+  if (response.status !== 200 || typeof data !== "object" || data === null) {
     throw new CheckFailure(
       "SDK API",
       `GET /api/v1/client/<workspaceId>/environment returned HTTP ${response.status}`,
       "on split domains the client routes only exist on PUBLIC_URL; check the proxy forwards /api/v1/client/*"
     );
   }
+  expect(response.status, "SDK environment endpoint").toBe(200);
 });
 
 test("SDK bundle is served", async ({ api }) => {
   const response = await api.get("/js/formbricks.umd.cjs", { authenticated: false, origin: "publicUrl" });
-
-  expect(response.status).toBe(200);
 
   const problem = describeSdkBundleProblem(response);
   if (problem) {
@@ -41,13 +34,12 @@ test("SDK bundle is served", async ({ api }) => {
       "the image was built without the survey bundle, or the proxy blocks /js/*"
     );
   }
+  expect(response.status, "SDK bundle").toBe(200);
 });
 
 // The web shell (ADR 0072), served beside the old file until 7.0.
 test("Web shell bundle is served", async ({ api }) => {
   const response = await api.get("/js/sdk/web.umd.cjs", { authenticated: false, origin: "publicUrl" });
-
-  expect(response.status, "Web shell bundle response").toBe(200);
 
   const problem = describeSdkBundleProblem(response);
   if (problem) {
@@ -57,4 +49,5 @@ test("Web shell bundle is served", async ({ api }) => {
       "the image was built without the web shell, or the proxy blocks /js/sdk/*"
     );
   }
+  expect(response.status, "Web shell bundle").toBe(200);
 });

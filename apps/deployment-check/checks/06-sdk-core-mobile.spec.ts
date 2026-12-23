@@ -1,5 +1,5 @@
 import { CheckFailure } from "../src/diagnostics.ts";
-import { tierTest } from "../src/fixtures.ts";
+import { expect, tierTest } from "../src/fixtures.ts";
 import { describeMobileFileProblem, readMobileManifest } from "../src/sdk-core-mobile.ts";
 
 const test = tierTest("sdk");

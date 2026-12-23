@@ -5,7 +5,6 @@ const test = tierTest("infra");
 
 test("app answers /health", async ({ api }) => {
   const response = await api.get("/health", { authenticated: false });
-  expect(response.status, "/health").toBe(200);
   if (response.status !== 200) {
     throw new CheckFailure(
       "App",
@@ -13,11 +12,11 @@ test("app answers /health", async ({ api }) => {
       "check that the container is running and that the reverse proxy forwards to it"
     );
   }
+  expect(response.status, "/health").toBe(200);
 });
 
 test("database and cache are healthy", async ({ api }) => {
   const response = await api.get("/api/v2/health", { authenticated: false });
-  expect([200, 503], "/api/v2/health").toContain(response.status);
   if (response.status !== 200 && response.status !== 503) {
     throw new CheckFailure(
       "App",
@@ -34,6 +33,7 @@ test("database and cache are healthy", async ({ api }) => {
       "fix the dependency above, then re-run"
     );
   }
+  expect(failing, "failing dependencies").toEqual([]);
 });
 
 test("public domain answers /health", async ({ api, config }) => {

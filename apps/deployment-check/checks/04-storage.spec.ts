@@ -1,5 +1,5 @@
 import { CheckFailure } from "../src/diagnostics.ts";
-import { tierTest } from "../src/fixtures.ts";
+import { expect, tierTest } from "../src/fixtures.ts";
 import { readState } from "../src/run-state.ts";
 import { STORAGE_NOT_CONFIGURED_CODES } from "../src/storage.ts";
 import { FILE_ELEMENT_ID, TEST_PNG, buildStorageSurvey } from "../src/survey.ts";
@@ -66,6 +66,12 @@ test("a file uploads and reads back", async ({ api, config }) => {
   const downloaded = await api.getBytes(
     data.fileUrl.startsWith("/") ? `${config.url}${data.fileUrl}` : data.fileUrl
   );
-  expect(downloaded.status).toBe(200);
-  expect(downloaded.bytes).toEqual(TEST_PNG);
+  if (downloaded.status !== 200 || !downloaded.bytes.equals(TEST_PNG)) {
+    throw new CheckFailure(
+      "File storage",
+      `the uploaded file did not read back intact (HTTP ${downloaded.status}, ${downloaded.bytes.length} bytes)`,
+      "check the storage route and bucket permissions"
+    );
+  }
+  expect(downloaded.status, "uploaded file read back").toBe(200);
 });

@@ -55,8 +55,6 @@ test("the response is readable through the API", async ({ api }) => {
     await new Promise((resolve) => setTimeout(resolve, 1_000));
   }
 
-  expect(found).toBe(true);
-
   if (!found) {
     throw new CheckFailure(
       "Response pipeline",
@@ -64,4 +62,5 @@ test("the response is readable through the API", async ({ api }) => {
       "check the app logs for the POST to /api/v1/client/<workspaceId>/responses and that the database accepts writes"
     );
   }
+  expect(found, "the submitted answer in GET /api/v3/responses").toBe(true);
 });
