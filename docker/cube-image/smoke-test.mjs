@@ -63,7 +63,13 @@ const TRUTH_KEYS = {
 };
 
 const docker = (args) => {
-  const result = spawnSync("docker", args, { stdio: "inherit" });
+  const result = spawnSync("docker", args, {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      PATH: "/usr/bin:/bin:/usr/sbin:/sbin",
+    },
+  });
   if (result.error) throw result.error;
   return result.status ?? 1;
 };
