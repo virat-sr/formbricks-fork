@@ -1224,7 +1224,8 @@ const isRegExpEscape = (node) => {
     /^\[[^^].*\]$/.test(source) &&
     isMetacharacterClass(classMembers(source.slice(1, -1))) &&
     // `g` escapes every match; `y` stops at the first non-match; `v` reads `[`, `&&`, `--` as set syntax.
-    /^[^vy]*g[^vy]*$/.test(pattern.regex.flags) &&
+    pattern.regex.flags.includes("g") &&
+    !pattern.regex.flags.includes("y") &&
     replacement?.type === "Literal" &&
     replacement.value === String.raw`\$&`
   );
