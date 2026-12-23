@@ -268,7 +268,7 @@ export const zCreateTaxonomyTopicRequest = z.strictObject({
     .string()
     .min(1)
     .max(2048)
-    .regex(/^[^\x00]*$/),
+    .regex(/^[^\n]*$/),
   expectedRevision: z.int().gte(1),
   mutationId: z.uuid(),
 });
@@ -298,7 +298,7 @@ export const zRenameTaxonomyTopicRequest = z.strictObject({
     .string()
     .min(1)
     .max(2048)
-    .regex(/^[^\x00]*$/),
+    .regex(/^[^\n]*$/),
   expectedRevision: z.int().gte(1),
   mutationId: z.uuid(),
 });
